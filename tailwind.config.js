@@ -1,0 +1,75 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: ["./index.html", "./src/**/*.{ts,tsx}"],
+  theme: {
+    extend: {
+      colors: {
+        obsidian: "#08090B",
+        deep: "#0B0D10",
+        charcoal: "#121519",
+        elevated: "#181C21",
+        line: "#292D32",
+        gold: {
+          DEFAULT: "#C9A96E",
+          muted: "#A88952",
+          pale: "#E5D2A8",
+        },
+        ivory: "#F4F1EA",
+        mute: "#93979D",
+        success: "#42B883",
+        warning: "#E5AE55",
+        critical: "#E16D69",
+        copper: "#D98A4E",
+        steel: "#7F8894",
+      },
+      fontFamily: {
+        display: ['"Bodoni Moda"', "Georgia", "serif"],
+        sans: ['"Plus Jakarta Sans Variable"', "system-ui", "sans-serif"],
+        mono: ['"IBM Plex Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
+      },
+      borderRadius: {
+        sm: "4px",
+        md: "8px",
+        lg: "14px",
+        xl: "20px",
+      },
+      boxShadow: {
+        card: "0 1px 0 0 rgba(244,241,234,0.04) inset, 0 24px 48px -24px rgba(0,0,0,0.7)",
+        glow: "0 0 0 1px rgba(201,169,110,0.35), 0 12px 40px -12px rgba(201,169,110,0.25)",
+      },
+      letterSpacing: {
+        wordmark: "0.32em",
+        label: "0.22em",
+      },
+      keyframes: {
+        "fade-in": { from: { opacity: "0" }, to: { opacity: "1" } },
+        "fade-out": { from: { opacity: "1" }, to: { opacity: "0" } },
+        "zoom-in": { from: { opacity: "0", transform: "translate(-50%,-48%) scale(0.97)" }, to: { opacity: "1", transform: "translate(-50%,-50%) scale(1)" } },
+        "zoom-out": { from: { opacity: "1", transform: "translate(-50%,-50%) scale(1)" }, to: { opacity: "0", transform: "translate(-50%,-48%) scale(0.97)" } },
+        "slide-in-right": { from: { transform: "translateX(100%)" }, to: { transform: "translateX(0)" } },
+        "slide-out-right": { from: { transform: "translateX(0)" }, to: { transform: "translateX(100%)" } },
+        "slide-in-left": { from: { transform: "translateX(-100%)" }, to: { transform: "translateX(0)" } },
+        "slide-out-left": { from: { transform: "translateX(0)" }, to: { transform: "translateX(-100%)" } },
+        "pop-in": { from: { opacity: "0", transform: "translateY(-4px) scale(0.98)" }, to: { opacity: "1", transform: "translateY(0) scale(1)" } },
+        shimmer: { "100%": { transform: "translateX(100%)" } },
+        "pulse-ring": { "0%": { boxShadow: "0 0 0 0 rgba(225,109,105,0.5)" }, "100%": { boxShadow: "0 0 0 10px rgba(225,109,105,0)" } },
+      },
+      animation: {
+        "fade-in": "fade-in 180ms ease-out",
+        "fade-out": "fade-out 140ms ease-in",
+        "zoom-in": "zoom-in 220ms cubic-bezier(0.22,1,0.36,1)",
+        "zoom-out": "zoom-out 150ms ease-in",
+        "slide-in-right": "slide-in-right 320ms cubic-bezier(0.22,1,0.36,1)",
+        "slide-out-right": "slide-out-right 200ms ease-in",
+        "slide-in-left": "slide-in-left 300ms cubic-bezier(0.22,1,0.36,1)",
+        "slide-out-left": "slide-out-left 200ms ease-in",
+        "pop-in": "pop-in 160ms cubic-bezier(0.22,1,0.36,1)",
+        "pulse-ring": "pulse-ring 1.8s ease-out infinite",
+      },
+      transitionTimingFunction: {
+        royal: "cubic-bezier(0.22, 1, 0.36, 1)",
+      },
+    },
+  },
+  plugins: [],
+};

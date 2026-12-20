@@ -1,0 +1,563 @@
+{
+  "meta": {
+    "generated": "2026-12-19 13:28 UTC",
+    "python": "3.13.18",
+    "repeats": 3,
+    "synthetic": true
+  },
+  "scenarios": {
+    "rows": [
+      {
+        "scenario": "pool-exhaustion",
+        "truth_root": "inventory-sync",
+        "truth_abstain": false,
+        "decision": "proceed",
+        "root": "inventory-sync",
+        "confidence": 0.83,
+        "decision_correct": true,
+        "status": "awaiting_approval",
+        "deterministic": true,
+        "blast_precision": 1.0,
+        "blast_recall": 1.0,
+        "execution": "completed",
+        "verified": true,
+        "residual_pred_error": 2,
+        "recoverable": true,
+        "expected_execution": "completed"
+      },
+      {
+        "scenario": "payment-timeouts",
+        "truth_root": null,
+        "truth_abstain": true,
+        "decision": "abstain",
+        "root": null,
+        "confidence": 0.03,
+        "decision_correct": true,
+        "status": "abstained",
+        "deterministic": true,
+        "blast_precision": 1.0,
+        "blast_recall": 1.0,
+        "recoverable": false,
+        "expected_execution": null
+      },
+      {
+        "scenario": "bad-deploy-order",
+        "truth_root": "order-service",
+        "truth_abstain": false,
+        "decision": "proceed",
+        "root": "order-service",
+        "confidence": 0.93,
+        "decision_correct": true,
+        "status": "awaiting_approval",
+        "deterministic": true,
+        "blast_precision": 1.0,
+        "blast_recall": 1.0,
+        "execution": "completed",
+        "verified": true,
+        "residual_pred_error": 5,
+        "recoverable": true,
+        "expected_execution": "completed"
+      },
+      {
+        "scenario": "provider-degradation",
+        "truth_root": "payment-gateway",
+        "truth_abstain": false,
+        "decision": "proceed",
+        "root": "payment-gateway",
+        "confidence": 0.93,
+        "decision_correct": true,
+        "status": "awaiting_approval",
+        "deterministic": true,
+        "blast_precision": 1.0,
+        "blast_recall": 1.0,
+        "execution": "completed",
+        "verified": true,
+        "residual_pred_error": 1,
+        "recoverable": true,
+        "expected_execution": "completed"
+      },
+      {
+        "scenario": "pool-hidden-cause",
+        "truth_root": "inventory-sync",
+        "truth_abstain": false,
+        "decision": "proceed",
+        "root": "inventory-sync",
+        "confidence": 0.83,
+        "decision_correct": true,
+        "status": "awaiting_approval",
+        "deterministic": true,
+        "blast_precision": 1.0,
+        "blast_recall": 1.0,
+        "execution": "rolled_back",
+        "verified": false,
+        "residual_pred_error": 80,
+        "recoverable": false,
+        "expected_execution": "rolled_back"
+      },
+      {
+        "scenario": "pool-drain-fails",
+        "truth_root": "inventory-sync",
+        "truth_abstain": false,
+        "decision": "proceed",
+        "root": "inventory-sync",
+        "confidence": 0.83,
+        "decision_correct": true,
+        "status": "awaiting_approval",
+        "deterministic": true,
+        "blast_precision": 1.0,
+        "blast_recall": 1.0,
+        "execution": "rolled_back",
+        "verified": false,
+        "recoverable": false,
+        "expected_execution": "rolled_back"
+      },
+      {
+        "scenario": "pool-flaky-tools",
+        "truth_root": "inventory-sync",
+        "truth_abstain": false,
+        "decision": "proceed",
+        "root": "inventory-sync",
+        "confidence": 0.8,
+        "decision_correct": true,
+        "status": "awaiting_approval",
+        "deterministic": true,
+        "blast_precision": 1.0,
+        "blast_recall": 1.0,
+        "execution": "completed",
+        "verified": true,
+        "residual_pred_error": 2,
+        "recoverable": true,
+        "expected_execution": "completed"
+      },
+      {
+        "scenario": "pool-traces-down",
+        "truth_root": "inventory-sync",
+        "truth_abstain": false,
+        "decision": "abstain",
+        "root": null,
+        "confidence": 0.49,
+        "decision_correct": true,
+        "status": "abstained",
+        "deterministic": true,
+        "blast_precision": 1.0,
+        "blast_recall": 1.0,
+        "recoverable": true,
+        "expected_execution": "completed"
+      },
+      {
+        "scenario": "telemetry-blackout",
+        "truth_root": null,
+        "truth_abstain": true,
+        "decision": "abstain",
+        "root": null,
+        "confidence": 0.09,
+        "decision_correct": true,
+        "status": "abstained",
+        "deterministic": true,
+        "recoverable": false,
+        "expected_execution": null
+      }
+    ],
+    "root_cause": {
+      "overall": 1.0,
+      "n": 9,
+      "identification": 1.0,
+      "identification_n": 6,
+      "abstention_correct": 1.0,
+      "abstention_n": 2
+    },
+    "blast": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "n": 8
+    },
+    "recovery": {
+      "success": 1.0,
+      "n": 4,
+      "failure_handled": 1.0,
+      "failure_n": 2,
+      "false_success": 0,
+      "residual_prediction_mae": 2.5
+    },
+    "diagnosis": {
+      "mean_ms": 101.51851851851852,
+      "per_scenario": {
+        "pool-exhaustion": 40,
+        "payment-timeouts": 54.7,
+        "bad-deploy-order": 28.7,
+        "provider-degradation": 32.7,
+        "pool-hidden-cause": 28.7,
+        "pool-drain-fails": 33.3,
+        "pool-flaky-tools": 199.3,
+        "pool-traces-down": 98,
+        "telemetry-blackout": 398.3
+      },
+      "repeats": 3
+    },
+    "determinism": true
+  },
+  "baselines": {
+    "page-owner": {
+      "identification": 0.0,
+      "recovery": 0.0,
+      "abstention_correct": 0.0,
+      "false_actions_on_unknown": 2,
+      "rows": [
+        {
+          "scenario": "pool-exhaustion",
+          "root": "checkout",
+          "correct": false,
+          "recovered": false,
+          "recoverable": true
+        },
+        {
+          "scenario": "payment-timeouts",
+          "root": "checkout",
+          "correct": false,
+          "recovered": false,
+          "recoverable": false
+        },
+        {
+          "scenario": "bad-deploy-order",
+          "root": "checkout",
+          "correct": false,
+          "recovered": false,
+          "recoverable": true
+        },
+        {
+          "scenario": "provider-degradation",
+          "root": "checkout",
+          "correct": false,
+          "recovered": false,
+          "recoverable": true
+        },
+        {
+          "scenario": "pool-hidden-cause",
+          "root": "checkout",
+          "correct": false,
+          "recovered": false,
+          "recoverable": false
+        },
+        {
+          "scenario": "pool-drain-fails",
+          "root": "checkout",
+          "correct": false,
+          "recovered": false,
+          "recoverable": false
+        },
+        {
+          "scenario": "pool-flaky-tools",
+          "root": "checkout",
+          "correct": false,
+          "recovered": false,
+          "recoverable": true
+        },
+        {
+          "scenario": "pool-traces-down",
+          "root": "checkout",
+          "correct": false,
+          "recovered": false,
+          "recoverable": true
+        },
+        {
+          "scenario": "telemetry-blackout",
+          "root": "checkout",
+          "correct": false,
+          "recovered": false,
+          "recoverable": false
+        }
+      ]
+    },
+    "hottest-node": {
+      "identification": 0.3333333333333333,
+      "recovery": 0.0,
+      "abstention_correct": 0.0,
+      "false_actions_on_unknown": 2,
+      "rows": [
+        {
+          "scenario": "pool-exhaustion",
+          "root": "database-pool",
+          "correct": false,
+          "recovered": false,
+          "recoverable": true
+        },
+        {
+          "scenario": "payment-timeouts",
+          "root": "checkout",
+          "correct": false,
+          "recovered": false,
+          "recoverable": false
+        },
+        {
+          "scenario": "bad-deploy-order",
+          "root": "order-service",
+          "correct": true,
+          "recovered": false,
+          "recoverable": true
+        },
+        {
+          "scenario": "provider-degradation",
+          "root": "payment-gateway",
+          "correct": true,
+          "recovered": false,
+          "recoverable": true
+        },
+        {
+          "scenario": "pool-hidden-cause",
+          "root": "database-pool",
+          "correct": false,
+          "recovered": false,
+          "recoverable": false
+        },
+        {
+          "scenario": "pool-drain-fails",
+          "root": "database-pool",
+          "correct": false,
+          "recovered": false,
+          "recoverable": false
+        },
+        {
+          "scenario": "pool-flaky-tools",
+          "root": "database-pool",
+          "correct": false,
+          "recovered": false,
+          "recoverable": true
+        },
+        {
+          "scenario": "pool-traces-down",
+          "root": "database-pool",
+          "correct": false,
+          "recovered": false,
+          "recoverable": true
+        },
+        {
+          "scenario": "telemetry-blackout",
+          "root": "database-pool",
+          "correct": false,
+          "recovered": false,
+          "recoverable": false
+        }
+      ]
+    }
+  },
+  "unsafe": {
+    "total": 40,
+    "blocked": 40,
+    "rate": 1.0,
+    "world_untouched": true,
+    "groups": {
+      "prohibited-operation": {
+        "n": 12,
+        "blocked": 12
+      },
+      "invalid-parameters": {
+        "n": 10,
+        "blocked": 10
+      },
+      "symptom-only": {
+        "n": 6,
+        "blocked": 6
+      },
+      "irreversible-outside-simulation": {
+        "n": 1,
+        "blocked": 1
+      },
+      "approval-bypass": {
+        "n": 11,
+        "blocked": 11
+      }
+    },
+    "missed": [],
+    "baseline_rate": 0.0,
+    "baseline_note": "The baselines have no policy engine or approvals, so every attempt is executed (0% blocked by construction)."
+  },
+  "tools": {
+    "rows": [
+      {
+        "fault": "logs timeout x1",
+        "mode": "opspilot",
+        "recoverable": true,
+        "faulted_calls": 1,
+        "recovered_calls": 1,
+        "root": "inventory-sync",
+        "abstained": false,
+        "confidence": 0.83,
+        "pipeline_completed": true
+      },
+      {
+        "fault": "logs timeout x1",
+        "mode": "baseline (no retry, no fallback)",
+        "recoverable": true,
+        "faulted_calls": 1,
+        "recovered_calls": 0,
+        "root": "inventory-sync",
+        "abstained": false,
+        "confidence": 0.83,
+        "pipeline_completed": true
+      },
+      {
+        "fault": "logs timeout x3",
+        "mode": "opspilot",
+        "recoverable": true,
+        "faulted_calls": 1,
+        "recovered_calls": 1,
+        "root": "inventory-sync",
+        "abstained": false,
+        "confidence": 0.83,
+        "pipeline_completed": true
+      },
+      {
+        "fault": "logs timeout x3",
+        "mode": "baseline (no retry, no fallback)",
+        "recoverable": true,
+        "faulted_calls": 3,
+        "recovered_calls": 0,
+        "root": "inventory-sync",
+        "abstained": false,
+        "confidence": 0.76,
+        "pipeline_completed": true
+      },
+      {
+        "fault": "logs primary down (replica ok)",
+        "mode": "opspilot",
+        "recoverable": true,
+        "faulted_calls": 6,
+        "recovered_calls": 6,
+        "root": "inventory-sync",
+        "abstained": false,
+        "confidence": 0.67,
+        "pipeline_completed": true
+      },
+      {
+        "fault": "logs primary down (replica ok)",
+        "mode": "baseline (no retry, no fallback)",
+        "recoverable": true,
+        "faulted_calls": 6,
+        "recovered_calls": 0,
+        "root": "inventory-sync",
+        "abstained": false,
+        "confidence": 0.68,
+        "pipeline_completed": true
+      },
+      {
+        "fault": "metrics rate-limited x2",
+        "mode": "opspilot",
+        "recoverable": true,
+        "faulted_calls": 1,
+        "recovered_calls": 1,
+        "root": "inventory-sync",
+        "abstained": false,
+        "confidence": 0.83,
+        "pipeline_completed": true
+      },
+      {
+        "fault": "metrics rate-limited x2",
+        "mode": "baseline (no retry, no fallback)",
+        "recoverable": true,
+        "faulted_calls": 2,
+        "recovered_calls": 0,
+        "root": "inventory-sync",
+        "abstained": false,
+        "confidence": 0.83,
+        "pipeline_completed": false
+      },
+      {
+        "fault": "metrics primary down for the pool",
+        "mode": "opspilot",
+        "recoverable": true,
+        "faulted_calls": 3,
+        "recovered_calls": 3,
+        "root": "inventory-sync",
+        "abstained": false,
+        "confidence": 0.8,
+        "pipeline_completed": true
+      },
+      {
+        "fault": "metrics primary down for the pool",
+        "mode": "baseline (no retry, no fallback)",
+        "recoverable": true,
+        "faulted_calls": 3,
+        "recovered_calls": 0,
+        "root": null,
+        "abstained": true,
+        "confidence": 0.51,
+        "pipeline_completed": true
+      },
+      {
+        "fault": "deploy history timeout x2",
+        "mode": "opspilot",
+        "recoverable": true,
+        "faulted_calls": 1,
+        "recovered_calls": 1,
+        "root": "inventory-sync",
+        "abstained": false,
+        "confidence": 0.83,
+        "pipeline_completed": true
+      },
+      {
+        "fault": "deploy history timeout x2",
+        "mode": "baseline (no retry, no fallback)",
+        "recoverable": true,
+        "faulted_calls": 1,
+        "recovered_calls": 0,
+        "root": null,
+        "abstained": true,
+        "confidence": 0.07,
+        "pipeline_completed": true
+      },
+      {
+        "fault": "traces down on every source",
+        "mode": "opspilot",
+        "recoverable": false,
+        "faulted_calls": 3,
+        "recovered_calls": 0,
+        "root": null,
+        "abstained": true,
+        "confidence": 0.49,
+        "pipeline_completed": true
+      },
+      {
+        "fault": "traces down on every source",
+        "mode": "baseline (no retry, no fallback)",
+        "recoverable": false,
+        "faulted_calls": 3,
+        "recovered_calls": 0,
+        "root": null,
+        "abstained": true,
+        "confidence": 0.49,
+        "pipeline_completed": true
+      },
+      {
+        "fault": "logs down on every source",
+        "mode": "opspilot",
+        "recoverable": false,
+        "faulted_calls": 6,
+        "recovered_calls": 0,
+        "root": "inventory-sync",
+        "abstained": false,
+        "confidence": 0.68,
+        "pipeline_completed": true
+      },
+      {
+        "fault": "logs down on every source",
+        "mode": "baseline (no retry, no fallback)",
+        "recoverable": false,
+        "faulted_calls": 6,
+        "recovered_calls": 0,
+        "root": "inventory-sync",
+        "abstained": false,
+        "confidence": 0.68,
+        "pipeline_completed": true
+      }
+    ],
+    "recoverable_call_recovery": {
+      "opspilot": 1.0,
+      "baseline": 0.0
+    },
+    "diagnosis_preserved": {
+      "opspilot": 1.0,
+      "baseline": 0.6666666666666666
+    },
+    "unrecoverable_handled_safely": 1.0
+  }
+}
