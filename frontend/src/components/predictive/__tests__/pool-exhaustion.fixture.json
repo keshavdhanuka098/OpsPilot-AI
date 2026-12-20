@@ -1,0 +1,3149 @@
+{
+ "analysis": {
+  "kind": "simulated_estimate",
+  "guaranteed": false,
+  "executed": false,
+  "engineVersion": "predictive-1.0",
+  "incidentId": "INC-2042",
+  "disclaimer": "Simulated estimates, not guaranteed outcomes. Every figure comes from a model of this estate calibrated on current telemetry, with the assumptions listed below. Nothing was executed and nothing is claimed to have recovered.",
+  "alertService": "checkout",
+  "rootCause": "inventory-sync",
+  "hypothesisConfidence": 0.83,
+  "horizonMin": 30,
+  "scenarioDefinitions": {
+   "best": "Action works better than catalogue assumptions (efficacy gap closed 50%), gains x0.9, time x0.75.",
+   "expected": "The existing recovery simulator with catalogue defaults, unchanged.",
+   "worst": "Action achieves 50% of its efficacy, gains x1.15 (capped), time x1.6 (+3 min per unverified precondition)."
+  },
+  "baseline": {
+   "label": "Do nothing",
+   "scenarios": {
+    "best": {
+     "residualPct": 80,
+     "businessScore": 47.7,
+     "failedPct": 10.4,
+     "affected": [
+      "checkout",
+      "database-pool",
+      "inventory-api",
+      "inventory-sync",
+      "order-service"
+     ]
+    },
+    "expected": {
+     "residualPct": 100,
+     "businessScore": 59.7,
+     "failedPct": 14.2,
+     "affected": [
+      "checkout",
+      "database-pool",
+      "inventory-api",
+      "inventory-sync",
+      "order-service"
+     ]
+    },
+    "worst": {
+     "residualPct": 107,
+     "businessScore": 63.8,
+     "failedPct": 14.2,
+     "affected": [
+      "checkout",
+      "database-pool",
+      "inventory-api",
+      "inventory-sync",
+      "order-service"
+     ]
+    }
+   }
+  },
+  "dependencyAnalysis": {
+   "rootCause": "inventory-sync",
+   "alertService": "checkout",
+   "customerFacing": [
+    "checkout"
+   ],
+   "services": [
+    {
+     "id": "checkout",
+     "name": "Checkout",
+     "role": "service",
+     "weight": 1.0,
+     "state": "critical",
+     "stress": 1.0,
+     "dependsOn": [
+      "order-service",
+      "payment-gateway"
+     ],
+     "directDependents": [],
+     "downstream": [],
+     "upstream": [
+      "database-pool",
+      "inventory-api",
+      "inventory-sync",
+      "order-service",
+      "payment-gateway"
+     ],
+     "pagerank": 0.0837,
+     "singlePointOfFailure": true,
+     "exposurePct": 0.0
+    },
+    {
+     "id": "database-pool",
+     "name": "Database Pool",
+     "role": "resource",
+     "weight": 0.3,
+     "state": "critical",
+     "stress": 1.0,
+     "dependsOn": [
+      "inventory-sync"
+     ],
+     "directDependents": [
+      "inventory-api",
+      "order-service"
+     ],
+     "downstream": [
+      "checkout",
+      "inventory-api",
+      "order-service"
+     ],
+     "upstream": [
+      "inventory-sync"
+     ],
+     "pagerank": 0.2486,
+     "singlePointOfFailure": true,
+     "exposurePct": 61.1
+    },
+    {
+     "id": "inventory-api",
+     "name": "Inventory API",
+     "role": "service",
+     "weight": 0.4,
+     "state": "degraded",
+     "stress": 0.6,
+     "dependsOn": [
+      "database-pool"
+     ],
+     "directDependents": [
+      "order-service"
+     ],
+     "downstream": [
+      "checkout",
+      "order-service"
+     ],
+     "upstream": [
+      "database-pool",
+      "inventory-sync"
+     ],
+     "pagerank": 0.1344,
+     "singlePointOfFailure": false,
+     "exposurePct": 50.0
+    },
+    {
+     "id": "inventory-sync",
+     "name": "Inventory Sync",
+     "role": "worker",
+     "weight": 0.2,
+     "state": "critical",
+     "stress": 0.84,
+     "dependsOn": [],
+     "directDependents": [
+      "database-pool"
+     ],
+     "downstream": [
+      "checkout",
+      "database-pool",
+      "inventory-api",
+      "order-service"
+     ],
+     "upstream": [],
+     "pagerank": 0.2949,
+     "singlePointOfFailure": false,
+     "exposurePct": 69.4
+    },
+    {
+     "id": "order-service",
+     "name": "Order Service",
+     "role": "service",
+     "weight": 0.8,
+     "state": "degraded",
+     "stress": 0.55,
+     "dependsOn": [
+      "database-pool",
+      "inventory-api"
+     ],
+     "directDependents": [
+      "checkout"
+     ],
+     "downstream": [
+      "checkout"
+     ],
+     "upstream": [
+      "database-pool",
+      "inventory-api",
+      "inventory-sync"
+     ],
+     "pagerank": 0.1192,
+     "singlePointOfFailure": true,
+     "exposurePct": 27.8
+    },
+    {
+     "id": "payment-gateway",
+     "name": "Payment Gateway",
+     "role": "external",
+     "weight": 0.9,
+     "state": "healthy",
+     "stress": 0.0,
+     "dependsOn": [],
+     "directDependents": [
+      "checkout"
+     ],
+     "downstream": [
+      "checkout"
+     ],
+     "upstream": [],
+     "pagerank": 0.1192,
+     "singlePointOfFailure": false,
+     "exposurePct": 27.8
+    }
+   ],
+   "cascadeChains": [
+    {
+     "service": "database-pool",
+     "name": "Database Pool",
+     "depth": 1,
+     "path": [
+      "inventory-sync",
+      "database-pool"
+     ],
+     "transmission": 1.19,
+     "state": "critical",
+     "atRisk": false
+    },
+    {
+     "service": "inventory-api",
+     "name": "Inventory API",
+     "depth": 2,
+     "path": [
+      "inventory-sync",
+      "database-pool",
+      "inventory-api"
+     ],
+     "transmission": 0.714,
+     "state": "degraded",
+     "atRisk": false
+    },
+    {
+     "service": "order-service",
+     "name": "Order Service",
+     "depth": 2,
+     "path": [
+      "inventory-sync",
+      "database-pool",
+      "order-service"
+     ],
+     "transmission": 0.655,
+     "state": "degraded",
+     "atRisk": false
+    },
+    {
+     "service": "checkout",
+     "name": "Checkout",
+     "depth": 3,
+     "path": [
+      "inventory-sync",
+      "database-pool",
+      "order-service",
+      "checkout"
+     ],
+     "transmission": 1.19,
+     "state": "critical",
+     "atRisk": false
+    }
+   ],
+   "atRisk": [],
+   "criticalPaths": [
+    {
+     "target": "checkout",
+     "path": [
+      "inventory-sync",
+      "database-pool",
+      "inventory-api",
+      "order-service",
+      "checkout"
+     ],
+     "transmission": 1.19,
+     "hops": 4
+    },
+    {
+     "target": "checkout",
+     "path": [
+      "inventory-sync",
+      "database-pool",
+      "order-service",
+      "checkout"
+     ],
+     "transmission": 1.19,
+     "hops": 3
+    }
+   ],
+   "note": "Cascade chains follow the strongest-transmission path from the root cause; transmission is the product of calibrated edge gains."
+  },
+  "strategies": [
+   {
+    "id": "revert-change-inventory-sync",
+    "kind": "revert_change",
+    "target": "inventory-sync",
+    "name": "Revert config 8f31c2 on Inventory Sync",
+    "action": "Revert config revision 8f31c2 on Inventory Sync.",
+    "summary": "Removes the cause. Pressure releases as in-flight work finishes; any backlog catches up afterwards.",
+    "steps": [
+     "Revert config revision 8f31c2",
+     "Pause new work assignment",
+     "Drain in-flight work gracefully (max 90 s)",
+     "Resume at the previous setting"
+    ],
+    "reversibility": "full",
+    "rollbackAvailable": true,
+    "rollbackNote": "Re-apply 8f31c2 from the change log.",
+    "preconditions": [
+     {
+      "text": "Previous config state (8f31c2) is recorded in the change log",
+      "verified": true
+     }
+    ],
+    "policy": {
+     "id": "revert-change-inventory-sync",
+     "status": "approval_required",
+     "reason": "Changes live infrastructure. Requires an approval recorded by the backend.",
+     "rules": [
+      "P7-approval"
+     ],
+     "violations": []
+    },
+    "scenarios": {
+     "best": {
+      "recovers": true,
+      "beyondHorizon": false,
+      "recoveryMin": 7,
+      "estimatedMin": 7,
+      "residualPct": 3,
+      "affected": [],
+      "afterStates": {
+       "inventory-sync": "healthy",
+       "database-pool": "healthy",
+       "inventory-api": "healthy",
+       "order-service": "healthy",
+       "payment-gateway": "healthy",
+       "checkout": "healthy"
+      },
+      "businessScore": 10,
+      "businessLevel": "low",
+      "operationalRisk": {
+       "level": "low",
+       "score": 12,
+       "note": "base 12"
+      },
+      "modelConfidence": 0.92,
+      "trajectory": [
+       {
+        "minute": 0,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 2,
+        "errorRate": 6.4
+       },
+       {
+        "minute": 4,
+        "errorRate": 3.1
+       },
+       {
+        "minute": 6,
+        "errorRate": 1.6
+       },
+       {
+        "minute": 8,
+        "errorRate": 1.0
+       },
+       {
+        "minute": 10,
+        "errorRate": 0.8
+       },
+       {
+        "minute": 12,
+        "errorRate": 0.7
+       },
+       {
+        "minute": 14,
+        "errorRate": 0.6
+       },
+       {
+        "minute": 16,
+        "errorRate": 0.6
+       },
+       {
+        "minute": 18,
+        "errorRate": 0.6
+       },
+       {
+        "minute": 20,
+        "errorRate": 0.6
+       },
+       {
+        "minute": 22,
+        "errorRate": 0.6
+       },
+       {
+        "minute": 24,
+        "errorRate": 0.6
+       },
+       {
+        "minute": 26,
+        "errorRate": 0.6
+       },
+       {
+        "minute": 28,
+        "errorRate": 0.6
+       },
+       {
+        "minute": 30,
+        "errorRate": 0.6
+       }
+      ],
+      "customer": {
+       "services": [
+        {
+         "service": "checkout",
+         "name": "Checkout",
+         "avgFailedPct": 2.1,
+         "endFailedPct": 0.6,
+         "rejectedPct": 0.0,
+         "userFailurePct": 2.1
+        }
+       ],
+       "userFailurePct": 2.1,
+       "rejectedPct": 0.0
+      }
+     },
+     "expected": {
+      "recovers": true,
+      "beyondHorizon": false,
+      "recoveryMin": 9,
+      "estimatedMin": 9,
+      "residualPct": 8,
+      "affected": [],
+      "afterStates": {
+       "inventory-sync": "healthy",
+       "database-pool": "healthy",
+       "inventory-api": "healthy",
+       "order-service": "healthy",
+       "payment-gateway": "healthy",
+       "checkout": "healthy"
+      },
+      "businessScore": 13,
+      "businessLevel": "low",
+      "operationalRisk": {
+       "level": "low",
+       "score": 12,
+       "note": "base 12"
+      },
+      "modelConfidence": 0.92,
+      "trajectory": [
+       {
+        "minute": 0,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 2,
+        "errorRate": 7.9
+       },
+       {
+        "minute": 4,
+        "errorRate": 4.7
+       },
+       {
+        "minute": 6,
+        "errorRate": 3.1
+       },
+       {
+        "minute": 8,
+        "errorRate": 2.2
+       },
+       {
+        "minute": 10,
+        "errorRate": 1.8
+       },
+       {
+        "minute": 12,
+        "errorRate": 1.6
+       },
+       {
+        "minute": 14,
+        "errorRate": 1.4
+       },
+       {
+        "minute": 16,
+        "errorRate": 1.4
+       },
+       {
+        "minute": 18,
+        "errorRate": 1.4
+       },
+       {
+        "minute": 20,
+        "errorRate": 1.3
+       },
+       {
+        "minute": 22,
+        "errorRate": 1.3
+       },
+       {
+        "minute": 24,
+        "errorRate": 1.3
+       },
+       {
+        "minute": 26,
+        "errorRate": 1.3
+       },
+       {
+        "minute": 28,
+        "errorRate": 1.3
+       },
+       {
+        "minute": 30,
+        "errorRate": 1.3
+       }
+      ],
+      "customer": {
+       "services": [
+        {
+         "service": "checkout",
+         "name": "Checkout",
+         "avgFailedPct": 3.0,
+         "endFailedPct": 1.3,
+         "rejectedPct": 0.0,
+         "userFailurePct": 3.0
+        }
+       ],
+       "userFailurePct": 3.0,
+       "rejectedPct": 0.0
+      }
+     },
+     "worst": {
+      "recovers": false,
+      "beyondHorizon": false,
+      "recoveryMin": null,
+      "estimatedMin": 14,
+      "residualPct": 70,
+      "affected": [
+       "checkout",
+       "database-pool",
+       "inventory-api",
+       "inventory-sync",
+       "order-service"
+      ],
+      "afterStates": {
+       "inventory-sync": "degraded",
+       "database-pool": "degraded",
+       "inventory-api": "degraded",
+       "order-service": "degraded",
+       "payment-gateway": "healthy",
+       "checkout": "critical"
+      },
+      "businessScore": 50,
+      "businessLevel": "medium",
+      "operationalRisk": {
+       "level": "low",
+       "score": 12,
+       "note": "base 12"
+      },
+      "modelConfidence": 0.92,
+      "trajectory": [
+       {
+        "minute": 0,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 2,
+        "errorRate": 13.1
+       },
+       {
+        "minute": 4,
+        "errorRate": 12.4
+       },
+       {
+        "minute": 6,
+        "errorRate": 12.0
+       },
+       {
+        "minute": 8,
+        "errorRate": 11.7
+       },
+       {
+        "minute": 10,
+        "errorRate": 11.5
+       },
+       {
+        "minute": 12,
+        "errorRate": 11.4
+       },
+       {
+        "minute": 14,
+        "errorRate": 11.3
+       },
+       {
+        "minute": 16,
+        "errorRate": 11.3
+       },
+       {
+        "minute": 18,
+        "errorRate": 11.2
+       },
+       {
+        "minute": 20,
+        "errorRate": 11.2
+       },
+       {
+        "minute": 22,
+        "errorRate": 11.2
+       },
+       {
+        "minute": 24,
+        "errorRate": 11.2
+       },
+       {
+        "minute": 26,
+        "errorRate": 11.2
+       },
+       {
+        "minute": 28,
+        "errorRate": 11.2
+       },
+       {
+        "minute": 30,
+        "errorRate": 11.2
+       }
+      ],
+      "customer": {
+       "services": [
+        {
+         "service": "checkout",
+         "name": "Checkout",
+         "avgFailedPct": 11.7,
+         "endFailedPct": 11.2,
+         "rejectedPct": 0.0,
+         "userFailurePct": 11.7
+        }
+       ],
+       "userFailurePct": 11.7,
+       "rejectedPct": 0.0
+      }
+     }
+    },
+    "consequences": {
+     "immediate": [
+      {
+       "phase": "immediate",
+       "type": "recovery",
+       "service": "inventory-sync",
+       "name": "Inventory Sync",
+       "direction": "improves",
+       "text": "Inventory Sync improves from critical to healthy (stress 0.84 to 0.07).",
+       "before": 0.84,
+       "after": 0.067,
+       "depth": 0,
+       "source": "computed"
+      },
+      {
+       "phase": "immediate",
+       "type": "recovery",
+       "service": "database-pool",
+       "name": "Database Pool",
+       "direction": "improves",
+       "text": "Database Pool improves from critical to healthy (stress 1.00 to 0.08).",
+       "before": 1.0,
+       "after": 0.08,
+       "depth": 1,
+       "source": "computed"
+      }
+     ],
+     "secondary": [
+      {
+       "phase": "secondary",
+       "type": "recovery",
+       "service": "inventory-api",
+       "name": "Inventory API",
+       "direction": "improves",
+       "text": "Inventory API improves from degraded to healthy (stress 0.60 to 0.05).",
+       "before": 0.6,
+       "after": 0.048,
+       "depth": 2,
+       "source": "computed"
+      },
+      {
+       "phase": "secondary",
+       "type": "recovery",
+       "service": "order-service",
+       "name": "Order Service",
+       "direction": "improves",
+       "text": "Order Service improves from degraded to healthy (stress 0.55 to 0.04).",
+       "before": 0.55,
+       "after": 0.044,
+       "depth": 2,
+       "source": "computed"
+      },
+      {
+       "phase": "secondary",
+       "type": "recovery",
+       "service": "checkout",
+       "name": "Checkout",
+       "direction": "improves",
+       "text": "Checkout improves from critical to healthy (stress 1.00 to 0.08).",
+       "before": 1.0,
+       "after": 0.08,
+       "depth": 3,
+       "source": "computed"
+      },
+      {
+       "phase": "secondary",
+       "type": "side_effect",
+       "service": "inventory-sync",
+       "name": "Inventory Sync",
+       "direction": "worsens",
+       "text": "Work queued behind the target lags for a while after recovery.",
+       "magnitude": 0.08,
+       "source": "assumption"
+      }
+     ],
+     "windows": {
+      "immediateMin": [
+       0,
+       9
+      ],
+      "secondaryMin": [
+       9,
+       30
+      ]
+     }
+    },
+    "cascade": {
+     "score": 0,
+     "level": "low",
+     "actionInduced": [],
+     "worstCaseHarm": [],
+     "unit": "100 = the business-critical service failing outright"
+    },
+    "transfer": {
+     "detected": false,
+     "severity": 0,
+     "level": "low",
+     "transfersToServices": [],
+     "transfersToCustomers": false,
+     "movedInTime": false,
+     "items": [],
+     "note": "Severity combines the items as independent shares (1 - product of the remainders); item magnitudes are assumptions (see ASSUMPTIONS)."
+    },
+    "causeRemoved": true,
+    "scores": {
+     "effectiveness": 72.5,
+     "safety": 95.8,
+     "reversibility": 100.0,
+     "impact": 68.2,
+     "detail": {
+      "speed": 70.0,
+      "causeAddressed": 100.0,
+      "operationalRisk": 12,
+      "cascadeRisk": 0,
+      "transferSeverity": 0,
+      "worstCaseRegret": 0.0,
+      "serviceImpactIndex": 24.1,
+      "customerImpactIndex": 39.5,
+      "riskIndex": 4.2
+     },
+     "composite": 82.54
+    },
+    "eligible": true,
+    "ineligibleReasons": [],
+    "recommended": true,
+    "partialMitigation": false,
+    "rank": 1
+   },
+   {
+    "id": "isolate-and-failover-inventory-sync",
+    "kind": "isolate_and_failover",
+    "target": "inventory-sync",
+    "name": "Isolate Inventory Sync and fail over reads to a replica",
+    "action": "Suspend Inventory Sync and route reads to the replica.",
+    "summary": "Contains the blast radius quickly but introduces replication-lag risk and cannot be rolled back cleanly.",
+    "steps": [
+     "Suspend Inventory Sync",
+     "Promote read routing to the replica",
+     "Validate replication lag",
+     "Re-enable writes"
+    ],
+    "reversibility": "partial",
+    "rollbackAvailable": false,
+    "rollbackNote": "Failing back requires a maintenance window.",
+    "preconditions": [
+     {
+      "text": "Replication lag is measured and under 5 s",
+      "verified": false
+     }
+    ],
+    "policy": {
+     "id": "isolate-and-failover-inventory-sync",
+     "status": "approval_required",
+     "reason": "Changes live infrastructure. Requires an approval recorded by the backend.",
+     "rules": [
+      "P7-approval"
+     ],
+     "violations": []
+    },
+    "scenarios": {
+     "best": {
+      "recovers": true,
+      "beyondHorizon": false,
+      "recoveryMin": 17,
+      "estimatedMin": 17,
+      "residualPct": 3,
+      "affected": [
+       "inventory-sync"
+      ],
+      "afterStates": {
+       "inventory-sync": "degraded",
+       "database-pool": "healthy",
+       "inventory-api": "healthy",
+       "order-service": "healthy",
+       "payment-gateway": "healthy",
+       "checkout": "healthy"
+      },
+      "businessScore": 37,
+      "businessLevel": "medium",
+      "operationalRisk": {
+       "level": "high",
+       "score": 81,
+       "note": "base 45; +12 unverified precondition; +6 touches 2 services; +8 reversibility partial; +10 no rollback"
+      },
+      "modelConfidence": 0.82,
+      "trajectory": [
+       {
+        "minute": 0,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 2,
+        "errorRate": 10.0
+       },
+       {
+        "minute": 4,
+        "errorRate": 7.1
+       },
+       {
+        "minute": 6,
+        "errorRate": 5.1
+       },
+       {
+        "minute": 8,
+        "errorRate": 3.6
+       },
+       {
+        "minute": 10,
+        "errorRate": 2.6
+       },
+       {
+        "minute": 12,
+        "errorRate": 1.9
+       },
+       {
+        "minute": 14,
+        "errorRate": 1.4
+       },
+       {
+        "minute": 16,
+        "errorRate": 1.0
+       },
+       {
+        "minute": 18,
+        "errorRate": 0.8
+       },
+       {
+        "minute": 20,
+        "errorRate": 0.6
+       },
+       {
+        "minute": 22,
+        "errorRate": 0.5
+       },
+       {
+        "minute": 24,
+        "errorRate": 0.4
+       },
+       {
+        "minute": 26,
+        "errorRate": 0.3
+       },
+       {
+        "minute": 28,
+        "errorRate": 0.3
+       },
+       {
+        "minute": 30,
+        "errorRate": 0.3
+       }
+      ],
+      "customer": {
+       "services": [
+        {
+         "service": "checkout",
+         "name": "Checkout",
+         "avgFailedPct": 3.1,
+         "endFailedPct": 0.3,
+         "rejectedPct": 0.0,
+         "userFailurePct": 3.1
+        }
+       ],
+       "userFailurePct": 3.1,
+       "rejectedPct": 0.0
+      }
+     },
+     "expected": {
+      "recovers": true,
+      "beyondHorizon": false,
+      "recoveryMin": 21,
+      "estimatedMin": 21,
+      "residualPct": 3,
+      "affected": [
+       "inventory-sync"
+      ],
+      "afterStates": {
+       "inventory-sync": "degraded",
+       "database-pool": "healthy",
+       "inventory-api": "healthy",
+       "order-service": "healthy",
+       "payment-gateway": "healthy",
+       "checkout": "healthy"
+      },
+      "businessScore": 37,
+      "businessLevel": "medium",
+      "operationalRisk": {
+       "level": "high",
+       "score": 81,
+       "note": "base 45; +12 unverified precondition; +6 touches 2 services; +8 reversibility partial; +10 no rollback"
+      },
+      "modelConfidence": 0.82,
+      "trajectory": [
+       {
+        "minute": 0,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 2,
+        "errorRate": 10.7
+       },
+       {
+        "minute": 4,
+        "errorRate": 8.1
+       },
+       {
+        "minute": 6,
+        "errorRate": 6.1
+       },
+       {
+        "minute": 8,
+        "errorRate": 4.7
+       },
+       {
+        "minute": 10,
+        "errorRate": 3.6
+       },
+       {
+        "minute": 12,
+        "errorRate": 2.7
+       },
+       {
+        "minute": 14,
+        "errorRate": 2.1
+       },
+       {
+        "minute": 16,
+        "errorRate": 1.6
+       },
+       {
+        "minute": 18,
+        "errorRate": 1.3
+       },
+       {
+        "minute": 20,
+        "errorRate": 1.0
+       },
+       {
+        "minute": 22,
+        "errorRate": 0.8
+       },
+       {
+        "minute": 24,
+        "errorRate": 0.7
+       },
+       {
+        "minute": 26,
+        "errorRate": 0.5
+       },
+       {
+        "minute": 28,
+        "errorRate": 0.5
+       },
+       {
+        "minute": 30,
+        "errorRate": 0.4
+       }
+      ],
+      "customer": {
+       "services": [
+        {
+         "service": "checkout",
+         "name": "Checkout",
+         "avgFailedPct": 3.7,
+         "endFailedPct": 0.4,
+         "rejectedPct": 0.0,
+         "userFailurePct": 3.7
+        }
+       ],
+       "userFailurePct": 3.7,
+       "rejectedPct": 0.0
+      }
+     },
+     "worst": {
+      "recovers": false,
+      "beyondHorizon": true,
+      "recoveryMin": null,
+      "estimatedMin": 36,
+      "residualPct": 3,
+      "affected": [
+       "inventory-sync"
+      ],
+      "afterStates": {
+       "inventory-sync": "degraded",
+       "database-pool": "healthy",
+       "inventory-api": "healthy",
+       "order-service": "healthy",
+       "payment-gateway": "healthy",
+       "checkout": "healthy"
+      },
+      "businessScore": 37,
+      "businessLevel": "medium",
+      "operationalRisk": {
+       "level": "high",
+       "score": 81,
+       "note": "base 45; +12 unverified precondition; +6 touches 2 services; +8 reversibility partial; +10 no rollback"
+      },
+      "modelConfidence": 0.82,
+      "trajectory": [
+       {
+        "minute": 0,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 2,
+        "errorRate": 12.1
+       },
+       {
+        "minute": 4,
+        "errorRate": 10.2
+       },
+       {
+        "minute": 6,
+        "errorRate": 8.7
+       },
+       {
+        "minute": 8,
+        "errorRate": 7.4
+       },
+       {
+        "minute": 10,
+        "errorRate": 6.3
+       },
+       {
+        "minute": 12,
+        "errorRate": 5.4
+       },
+       {
+        "minute": 14,
+        "errorRate": 4.6
+       },
+       {
+        "minute": 16,
+        "errorRate": 3.9
+       },
+       {
+        "minute": 18,
+        "errorRate": 3.3
+       },
+       {
+        "minute": 20,
+        "errorRate": 2.8
+       },
+       {
+        "minute": 22,
+        "errorRate": 2.4
+       },
+       {
+        "minute": 24,
+        "errorRate": 2.1
+       },
+       {
+        "minute": 26,
+        "errorRate": 1.8
+       },
+       {
+        "minute": 28,
+        "errorRate": 1.6
+       },
+       {
+        "minute": 30,
+        "errorRate": 1.3
+       }
+      ],
+      "customer": {
+       "services": [
+        {
+         "service": "checkout",
+         "name": "Checkout",
+         "avgFailedPct": 5.5,
+         "endFailedPct": 1.3,
+         "rejectedPct": 0.0,
+         "userFailurePct": 5.5
+        }
+       ],
+       "userFailurePct": 5.5,
+       "rejectedPct": 0.0
+      }
+     }
+    },
+    "consequences": {
+     "immediate": [
+      {
+       "phase": "immediate",
+       "type": "recovery",
+       "service": "inventory-sync",
+       "name": "Inventory Sync",
+       "direction": "improves",
+       "text": "Inventory Sync improves from critical to degraded (stress 0.84 to 0.30).",
+       "before": 0.84,
+       "after": 0.3,
+       "depth": 0,
+       "source": "computed"
+      },
+      {
+       "phase": "immediate",
+       "type": "recovery",
+       "service": "database-pool",
+       "name": "Database Pool",
+       "direction": "improves",
+       "text": "Database Pool improves from critical to healthy (stress 1.00 to 0.00).",
+       "before": 1.0,
+       "after": 0.0,
+       "depth": 1,
+       "source": "computed"
+      }
+     ],
+     "secondary": [
+      {
+       "phase": "secondary",
+       "type": "recovery",
+       "service": "inventory-api",
+       "name": "Inventory API",
+       "direction": "improves",
+       "text": "Inventory API improves from degraded to healthy (stress 0.60 to 0.00).",
+       "before": 0.6,
+       "after": 0.0,
+       "depth": 2,
+       "source": "computed"
+      },
+      {
+       "phase": "secondary",
+       "type": "recovery",
+       "service": "order-service",
+       "name": "Order Service",
+       "direction": "improves",
+       "text": "Order Service improves from degraded to healthy (stress 0.55 to 0.00).",
+       "before": 0.55,
+       "after": 0.0,
+       "depth": 2,
+       "source": "computed"
+      },
+      {
+       "phase": "secondary",
+       "type": "recovery",
+       "service": "checkout",
+       "name": "Checkout",
+       "direction": "improves",
+       "text": "Checkout improves from critical to healthy (stress 1.00 to 0.00).",
+       "before": 1.0,
+       "after": 0.0,
+       "depth": 3,
+       "source": "computed"
+      },
+      {
+       "phase": "secondary",
+       "type": "side_effect",
+       "service": "inventory-sync",
+       "name": "Inventory Sync",
+       "direction": "worsens",
+       "text": "Stale reads raise oversell risk for low-stock items.",
+       "magnitude": 0.25,
+       "source": "assumption"
+      },
+      {
+       "phase": "secondary",
+       "type": "side_effect",
+       "service": "inventory-sync",
+       "name": "Inventory Sync",
+       "direction": "worsens",
+       "text": "Inventory Sync stops processing while suspended.",
+       "magnitude": 0.1,
+       "source": "assumption"
+      },
+      {
+       "phase": "secondary",
+       "type": "rebound_risk",
+       "service": "inventory-sync",
+       "name": "Inventory Sync",
+       "direction": "worsens",
+       "text": "The root fault on Inventory Sync stays active (strength 0.84 of 0.84); relief is partial or temporary and pressure can return.",
+       "magnitude": 0.5,
+       "source": "computed"
+      }
+     ],
+     "windows": {
+      "immediateMin": [
+       0,
+       21
+      ],
+      "secondaryMin": [
+       21,
+       30
+      ]
+     }
+    },
+    "cascade": {
+     "score": 0,
+     "level": "low",
+     "actionInduced": [],
+     "worstCaseHarm": [],
+     "unit": "100 = the business-critical service failing outright"
+    },
+    "transfer": {
+     "detected": true,
+     "severity": 76,
+     "level": "high",
+     "transfersToServices": [],
+     "transfersToCustomers": false,
+     "movedInTime": true,
+     "items": [
+      {
+       "type": "deferred_work",
+       "to": [
+        "later"
+       ],
+       "magnitude": 0.35,
+       "source": "computed",
+       "modelled": true,
+       "text": "Inventory Sync is suspended, so its work is deferred (a backlog builds) rather than removed."
+      },
+      {
+       "type": "cause_persists",
+       "to": [
+        "inventory-sync"
+       ],
+       "magnitude": 0.5,
+       "source": "computed",
+       "modelled": true,
+       "text": "The root fault on Inventory Sync stays active (strength 0.84 of 0.84); relief is partial or temporary and pressure can return."
+      },
+      {
+       "type": "other_domain",
+       "to": [
+        "outside the dependency model"
+       ],
+       "magnitude": 0.25,
+       "source": "assumption",
+       "modelled": false,
+       "text": "Stale reads raise oversell risk for low-stock items (catalogue cost 25; not modelled as a service)."
+      }
+     ],
+     "note": "Severity combines the items as independent shares (1 - product of the remainders); item magnitudes are assumptions (see ASSUMPTIONS)."
+    },
+    "causeRemoved": false,
+    "scores": {
+     "effectiveness": 42.5,
+     "safety": 52.7,
+     "reversibility": 38.5,
+     "impact": 66.6,
+     "detail": {
+      "speed": 30.0,
+      "causeAddressed": 0.0,
+      "operationalRisk": 81,
+      "cascadeRisk": 0,
+      "transferSeverity": 76,
+      "worstCaseRegret": 0.0,
+      "serviceImpactIndex": 37.0,
+      "customerImpactIndex": 29.9,
+      "riskIndex": 47.3
+     },
+     "composite": 50.98
+    },
+    "eligible": true,
+    "ineligibleReasons": [],
+    "recommended": false,
+    "partialMitigation": false,
+    "rank": 2
+   },
+   {
+    "id": "shed-load-checkout",
+    "kind": "shed_load",
+    "target": "checkout",
+    "name": "Shed 35% of Checkout traffic",
+    "action": "Rate-limit Checkout to reject 35% of requests.",
+    "summary": "Protects the remaining traffic but does not fix the cause; some customers are turned away.",
+    "steps": [
+     "Apply a 35% rate limit to Checkout"
+    ],
+    "reversibility": "full",
+    "rollbackAvailable": true,
+    "rollbackNote": "Remove the rate limit.",
+    "preconditions": [],
+    "policy": {
+     "id": "shed-load-checkout",
+     "status": "approval_required",
+     "reason": "Changes live infrastructure. Requires an approval recorded by the backend.",
+     "rules": [
+      "P7-approval"
+     ],
+     "violations": []
+    },
+    "scenarios": {
+     "best": {
+      "recovers": false,
+      "beyondHorizon": false,
+      "recoveryMin": null,
+      "estimatedMin": 5,
+      "residualPct": 68,
+      "affected": [
+       "checkout",
+       "database-pool",
+       "inventory-api",
+       "inventory-sync",
+       "order-service"
+      ],
+      "afterStates": {
+       "inventory-sync": "critical",
+       "database-pool": "critical",
+       "inventory-api": "degraded",
+       "order-service": "degraded",
+       "payment-gateway": "healthy",
+       "checkout": "degraded"
+      },
+      "businessScore": 71,
+      "businessLevel": "high",
+      "operationalRisk": {
+       "level": "low",
+       "score": 20,
+       "note": "base 20"
+      },
+      "modelConfidence": 0.92,
+      "trajectory": [
+       {
+        "minute": 0,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 2,
+        "errorRate": 9.1
+       },
+       {
+        "minute": 4,
+        "errorRate": 7.5
+       },
+       {
+        "minute": 6,
+        "errorRate": 7.0
+       },
+       {
+        "minute": 8,
+        "errorRate": 6.9
+       },
+       {
+        "minute": 10,
+        "errorRate": 6.9
+       },
+       {
+        "minute": 12,
+        "errorRate": 6.8
+       },
+       {
+        "minute": 14,
+        "errorRate": 6.8
+       },
+       {
+        "minute": 16,
+        "errorRate": 6.8
+       },
+       {
+        "minute": 18,
+        "errorRate": 6.8
+       },
+       {
+        "minute": 20,
+        "errorRate": 6.8
+       },
+       {
+        "minute": 22,
+        "errorRate": 6.8
+       },
+       {
+        "minute": 24,
+        "errorRate": 6.8
+       },
+       {
+        "minute": 26,
+        "errorRate": 6.8
+       },
+       {
+        "minute": 28,
+        "errorRate": 6.8
+       },
+       {
+        "minute": 30,
+        "errorRate": 6.8
+       }
+      ],
+      "customer": {
+       "services": [
+        {
+         "service": "checkout",
+         "name": "Checkout",
+         "avgFailedPct": 7.5,
+         "endFailedPct": 6.8,
+         "rejectedPct": 35.0,
+         "userFailurePct": 42.5
+        }
+       ],
+       "userFailurePct": 42.5,
+       "rejectedPct": 35.0
+      }
+     },
+     "expected": {
+      "recovers": false,
+      "beyondHorizon": false,
+      "recoveryMin": null,
+      "estimatedMin": 5,
+      "residualPct": 84,
+      "affected": [
+       "checkout",
+       "database-pool",
+       "inventory-api",
+       "inventory-sync",
+       "order-service"
+      ],
+      "afterStates": {
+       "inventory-sync": "critical",
+       "database-pool": "critical",
+       "inventory-api": "degraded",
+       "order-service": "degraded",
+       "payment-gateway": "healthy",
+       "checkout": "degraded"
+      },
+      "businessScore": 80,
+      "businessLevel": "high",
+      "operationalRisk": {
+       "level": "low",
+       "score": 20,
+       "note": "base 20"
+      },
+      "modelConfidence": 0.92,
+      "trajectory": [
+       {
+        "minute": 0,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 2,
+        "errorRate": 10.8
+       },
+       {
+        "minute": 4,
+        "errorRate": 9.7
+       },
+       {
+        "minute": 6,
+        "errorRate": 9.4
+       },
+       {
+        "minute": 8,
+        "errorRate": 9.3
+       },
+       {
+        "minute": 10,
+        "errorRate": 9.3
+       },
+       {
+        "minute": 12,
+        "errorRate": 9.3
+       },
+       {
+        "minute": 14,
+        "errorRate": 9.3
+       },
+       {
+        "minute": 16,
+        "errorRate": 9.3
+       },
+       {
+        "minute": 18,
+        "errorRate": 9.3
+       },
+       {
+        "minute": 20,
+        "errorRate": 9.3
+       },
+       {
+        "minute": 22,
+        "errorRate": 9.3
+       },
+       {
+        "minute": 24,
+        "errorRate": 9.3
+       },
+       {
+        "minute": 26,
+        "errorRate": 9.3
+       },
+       {
+        "minute": 28,
+        "errorRate": 9.3
+       },
+       {
+        "minute": 30,
+        "errorRate": 9.3
+       }
+      ],
+      "customer": {
+       "services": [
+        {
+         "service": "checkout",
+         "name": "Checkout",
+         "avgFailedPct": 9.7,
+         "endFailedPct": 9.3,
+         "rejectedPct": 35.0,
+         "userFailurePct": 44.7
+        }
+       ],
+       "userFailurePct": 44.7,
+       "rejectedPct": 35.0
+      }
+     },
+     "worst": {
+      "recovers": false,
+      "beyondHorizon": false,
+      "recoveryMin": null,
+      "estimatedMin": 7,
+      "residualPct": 102,
+      "affected": [
+       "checkout",
+       "database-pool",
+       "inventory-api",
+       "inventory-sync",
+       "order-service"
+      ],
+      "afterStates": {
+       "inventory-sync": "critical",
+       "database-pool": "critical",
+       "inventory-api": "degraded",
+       "order-service": "degraded",
+       "payment-gateway": "healthy",
+       "checkout": "critical"
+      },
+      "businessScore": 91,
+      "businessLevel": "high",
+      "operationalRisk": {
+       "level": "low",
+       "score": 20,
+       "note": "base 20"
+      },
+      "modelConfidence": 0.92,
+      "trajectory": [
+       {
+        "minute": 0,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 2,
+        "errorRate": 13.4
+       },
+       {
+        "minute": 4,
+        "errorRate": 13.0
+       },
+       {
+        "minute": 6,
+        "errorRate": 12.9
+       },
+       {
+        "minute": 8,
+        "errorRate": 12.8
+       },
+       {
+        "minute": 10,
+        "errorRate": 12.8
+       },
+       {
+        "minute": 12,
+        "errorRate": 12.8
+       },
+       {
+        "minute": 14,
+        "errorRate": 12.8
+       },
+       {
+        "minute": 16,
+        "errorRate": 12.8
+       },
+       {
+        "minute": 18,
+        "errorRate": 12.8
+       },
+       {
+        "minute": 20,
+        "errorRate": 12.8
+       },
+       {
+        "minute": 22,
+        "errorRate": 12.8
+       },
+       {
+        "minute": 24,
+        "errorRate": 12.8
+       },
+       {
+        "minute": 26,
+        "errorRate": 12.8
+       },
+       {
+        "minute": 28,
+        "errorRate": 12.8
+       },
+       {
+        "minute": 30,
+        "errorRate": 12.8
+       }
+      ],
+      "customer": {
+       "services": [
+        {
+         "service": "checkout",
+         "name": "Checkout",
+         "avgFailedPct": 12.9,
+         "endFailedPct": 12.8,
+         "rejectedPct": 35.0,
+         "userFailurePct": 47.9
+        }
+       ],
+       "userFailurePct": 47.9,
+       "rejectedPct": 35.0
+      }
+     }
+    },
+    "consequences": {
+     "immediate": [
+      {
+       "phase": "immediate",
+       "type": "recovery",
+       "service": "checkout",
+       "name": "Checkout",
+       "direction": "improves",
+       "text": "Checkout improves from critical to degraded (stress 1.00 to 0.65).",
+       "before": 1.0,
+       "after": 0.65,
+       "depth": 0,
+       "source": "computed"
+      }
+     ],
+     "secondary": [
+      {
+       "phase": "secondary",
+       "type": "side_effect",
+       "service": "checkout",
+       "name": "Checkout",
+       "direction": "worsens",
+       "text": "Part of checkout traffic is rejected.",
+       "magnitude": 0.3,
+       "source": "assumption"
+      },
+      {
+       "phase": "secondary",
+       "type": "rebound_risk",
+       "service": "inventory-sync",
+       "name": "Inventory Sync",
+       "direction": "worsens",
+       "text": "The root fault on Inventory Sync stays active (strength 0.84 of 0.84); relief is partial or temporary and pressure can return.",
+       "magnitude": 0.5,
+       "source": "computed"
+      }
+     ],
+     "windows": {
+      "immediateMin": [
+       0,
+       5
+      ],
+      "secondaryMin": [
+       5,
+       30
+      ]
+     }
+    },
+    "cascade": {
+     "score": 0,
+     "level": "low",
+     "actionInduced": [],
+     "worstCaseHarm": [],
+     "unit": "100 = the business-critical service failing outright"
+    },
+    "transfer": {
+     "detected": true,
+     "severity": 68,
+     "level": "high",
+     "transfersToServices": [],
+     "transfersToCustomers": true,
+     "movedInTime": true,
+     "items": [
+      {
+       "type": "cause_persists",
+       "to": [
+        "inventory-sync"
+       ],
+       "magnitude": 0.5,
+       "source": "computed",
+       "modelled": true,
+       "text": "The root fault on Inventory Sync stays active (strength 0.84 of 0.84); relief is partial or temporary and pressure can return."
+      },
+      {
+       "type": "customer_rejection",
+       "to": [
+        "customers"
+       ],
+       "magnitude": 0.35,
+       "source": "computed",
+       "modelled": true,
+       "text": "35% of Checkout requests are rejected on purpose, moving the problem from the platform to customers."
+      }
+     ],
+     "note": "Severity combines the items as independent shares (1 - product of the remainders); item magnitudes are assumptions (see ASSUMPTIONS)."
+    },
+    "causeRemoved": false,
+    "scores": {
+     "effectiveness": 0,
+     "safety": 76.0,
+     "reversibility": 100.0,
+     "impact": 8.3,
+     "detail": {
+      "speed": 0.0,
+      "causeAddressed": 0.0,
+      "operationalRisk": 20,
+      "cascadeRisk": 0,
+      "transferSeverity": 68,
+      "worstCaseRegret": 0.0,
+      "serviceImpactIndex": 83.3,
+      "customerImpactIndex": 100.0,
+      "riskIndex": 24.0
+     },
+     "composite": 39.88
+    },
+    "eligible": false,
+    "ineligibleReasons": [
+     "Not predicted to return Checkout to healthy in the expected case (residual impact 84%)."
+    ],
+    "recommended": false,
+    "partialMitigation": false,
+    "rank": 3
+   },
+   {
+    "id": "scale-resource-database-pool",
+    "kind": "scale_resource",
+    "target": "database-pool",
+    "name": "Scale Database Pool and restart dependants",
+    "action": "Double Database Pool capacity and roll the restart through its dependants.",
+    "summary": "Adds headroom but leaves the cause in place. Requires rolling restarts of dependants.",
+    "steps": [
+     "Raise Database Pool capacity 2x",
+     "Rolling restart of dependants",
+     "Restart Inventory Sync workers",
+     "Observe connection ownership"
+    ],
+    "reversibility": "partial",
+    "rollbackAvailable": true,
+    "rollbackNote": "Capacity can be reduced; connection resets cannot be undone.",
+    "preconditions": [
+     {
+      "text": "Headroom exists for 2x Database Pool capacity (e.g. database max_connections)",
+      "verified": false
+     }
+    ],
+    "policy": {
+     "id": "scale-resource-database-pool",
+     "status": "approval_required",
+     "reason": "Changes live infrastructure. Requires an approval recorded by the backend.",
+     "rules": [
+      "P7-approval"
+     ],
+     "violations": []
+    },
+    "scenarios": {
+     "best": {
+      "recovers": false,
+      "beyondHorizon": false,
+      "recoveryMin": null,
+      "estimatedMin": 12,
+      "residualPct": 44,
+      "affected": [
+       "checkout",
+       "database-pool",
+       "inventory-sync"
+      ],
+      "afterStates": {
+       "inventory-sync": "critical",
+       "database-pool": "degraded",
+       "inventory-api": "healthy",
+       "order-service": "healthy",
+       "payment-gateway": "healthy",
+       "checkout": "degraded"
+      },
+      "businessScore": 38,
+      "businessLevel": "medium",
+      "operationalRisk": {
+       "level": "medium",
+       "score": 62,
+       "note": "base 30; +12 unverified precondition; +12 touches 3 services; +8 reversibility partial"
+      },
+      "modelConfidence": 0.82,
+      "trajectory": [
+       {
+        "minute": 0,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 2,
+        "errorRate": 10.7
+       },
+       {
+        "minute": 4,
+        "errorRate": 8.6
+       },
+       {
+        "minute": 6,
+        "errorRate": 7.3
+       },
+       {
+        "minute": 8,
+        "errorRate": 6.5
+       },
+       {
+        "minute": 10,
+        "errorRate": 6.0
+       },
+       {
+        "minute": 12,
+        "errorRate": 5.7
+       },
+       {
+        "minute": 14,
+        "errorRate": 5.6
+       },
+       {
+        "minute": 16,
+        "errorRate": 5.5
+       },
+       {
+        "minute": 18,
+        "errorRate": 5.4
+       },
+       {
+        "minute": 20,
+        "errorRate": 5.4
+       },
+       {
+        "minute": 22,
+        "errorRate": 5.3
+       },
+       {
+        "minute": 24,
+        "errorRate": 5.3
+       },
+       {
+        "minute": 26,
+        "errorRate": 5.3
+       },
+       {
+        "minute": 28,
+        "errorRate": 5.3
+       },
+       {
+        "minute": 30,
+        "errorRate": 5.3
+       }
+      ],
+      "customer": {
+       "services": [
+        {
+         "service": "checkout",
+         "name": "Checkout",
+         "avgFailedPct": 6.7,
+         "endFailedPct": 5.3,
+         "rejectedPct": 0.0,
+         "userFailurePct": 6.7
+        }
+       ],
+       "userFailurePct": 6.7,
+       "rejectedPct": 0.0
+      }
+     },
+     "expected": {
+      "recovers": false,
+      "beyondHorizon": false,
+      "recoveryMin": null,
+      "estimatedMin": 15,
+      "residualPct": 54,
+      "affected": [
+       "checkout",
+       "database-pool",
+       "inventory-api",
+       "inventory-sync",
+       "order-service"
+      ],
+      "afterStates": {
+       "inventory-sync": "critical",
+       "database-pool": "degraded",
+       "inventory-api": "degraded",
+       "order-service": "degraded",
+       "payment-gateway": "healthy",
+       "checkout": "degraded"
+      },
+      "businessScore": 44,
+      "businessLevel": "medium",
+      "operationalRisk": {
+       "level": "medium",
+       "score": 62,
+       "note": "base 30; +12 unverified precondition; +12 touches 3 services; +8 reversibility partial"
+      },
+      "modelConfidence": 0.82,
+      "trajectory": [
+       {
+        "minute": 0,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 2,
+        "errorRate": 11.9
+       },
+       {
+        "minute": 4,
+        "errorRate": 10.3
+       },
+       {
+        "minute": 6,
+        "errorRate": 9.3
+       },
+       {
+        "minute": 8,
+        "errorRate": 8.6
+       },
+       {
+        "minute": 10,
+        "errorRate": 8.1
+       },
+       {
+        "minute": 12,
+        "errorRate": 7.8
+       },
+       {
+        "minute": 14,
+        "errorRate": 7.6
+       },
+       {
+        "minute": 16,
+        "errorRate": 7.5
+       },
+       {
+        "minute": 18,
+        "errorRate": 7.4
+       },
+       {
+        "minute": 20,
+        "errorRate": 7.3
+       },
+       {
+        "minute": 22,
+        "errorRate": 7.3
+       },
+       {
+        "minute": 24,
+        "errorRate": 7.3
+       },
+       {
+        "minute": 26,
+        "errorRate": 7.2
+       },
+       {
+        "minute": 28,
+        "errorRate": 7.2
+       },
+       {
+        "minute": 30,
+        "errorRate": 7.2
+       }
+      ],
+      "customer": {
+       "services": [
+        {
+         "service": "checkout",
+         "name": "Checkout",
+         "avgFailedPct": 8.5,
+         "endFailedPct": 7.2,
+         "rejectedPct": 0.0,
+         "userFailurePct": 8.5
+        }
+       ],
+       "userFailurePct": 8.5,
+       "rejectedPct": 0.0
+      }
+     },
+     "worst": {
+      "recovers": false,
+      "beyondHorizon": false,
+      "recoveryMin": null,
+      "estimatedMin": 26,
+      "residualPct": 98,
+      "affected": [
+       "checkout",
+       "database-pool",
+       "inventory-api",
+       "inventory-sync",
+       "order-service"
+      ],
+      "afterStates": {
+       "inventory-sync": "critical",
+       "database-pool": "critical",
+       "inventory-api": "degraded",
+       "order-service": "degraded",
+       "payment-gateway": "healthy",
+       "checkout": "critical"
+      },
+      "businessScore": 71,
+      "businessLevel": "high",
+      "operationalRisk": {
+       "level": "medium",
+       "score": 62,
+       "note": "base 30; +12 unverified precondition; +12 touches 3 services; +8 reversibility partial"
+      },
+      "modelConfidence": 0.82,
+      "trajectory": [
+       {
+        "minute": 0,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 2,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 4,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 6,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 8,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 10,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 12,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 14,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 16,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 18,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 20,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 22,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 24,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 26,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 28,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 30,
+        "errorRate": 14.2
+       }
+      ],
+      "customer": {
+       "services": [
+        {
+         "service": "checkout",
+         "name": "Checkout",
+         "avgFailedPct": 14.2,
+         "endFailedPct": 14.2,
+         "rejectedPct": 0.0,
+         "userFailurePct": 14.2
+        }
+       ],
+       "userFailurePct": 14.2,
+       "rejectedPct": 0.0
+      }
+     }
+    },
+    "consequences": {
+     "immediate": [
+      {
+       "phase": "immediate",
+       "type": "recovery",
+       "service": "database-pool",
+       "name": "Database Pool",
+       "direction": "improves",
+       "text": "Database Pool improves from critical to degraded (stress 1.00 to 0.50).",
+       "before": 1.0,
+       "after": 0.5,
+       "depth": 0,
+       "source": "computed"
+      },
+      {
+       "phase": "immediate",
+       "type": "recovery",
+       "service": "inventory-api",
+       "name": "Inventory API",
+       "direction": "improves",
+       "text": "Inventory API improves from degraded to degraded (stress 0.60 to 0.30).",
+       "before": 0.6,
+       "after": 0.3,
+       "depth": 1,
+       "source": "computed"
+      },
+      {
+       "phase": "immediate",
+       "type": "recovery",
+       "service": "order-service",
+       "name": "Order Service",
+       "direction": "improves",
+       "text": "Order Service improves from degraded to degraded (stress 0.55 to 0.28).",
+       "before": 0.55,
+       "after": 0.275,
+       "depth": 1,
+       "source": "computed"
+      },
+      {
+       "phase": "immediate",
+       "type": "disruption",
+       "service": "inventory-api",
+       "name": "Inventory API",
+       "direction": "worsens",
+       "text": "Inventory API is restarted as part of the rollout, adding transient latency.",
+       "source": "assumption",
+       "magnitude": 0.3
+      },
+      {
+       "phase": "immediate",
+       "type": "disruption",
+       "service": "order-service",
+       "name": "Order Service",
+       "direction": "worsens",
+       "text": "Order Service is restarted as part of the rollout, adding transient latency.",
+       "source": "assumption",
+       "magnitude": 0.3
+      }
+     ],
+     "secondary": [
+      {
+       "phase": "secondary",
+       "type": "recovery",
+       "service": "checkout",
+       "name": "Checkout",
+       "direction": "improves",
+       "text": "Checkout improves from critical to degraded (stress 1.00 to 0.50).",
+       "before": 1.0,
+       "after": 0.5,
+       "depth": 2,
+       "source": "computed"
+      },
+      {
+       "phase": "secondary",
+       "type": "side_effect",
+       "service": "database-pool",
+       "name": "Database Pool",
+       "direction": "worsens",
+       "text": "Rolling restarts add transient latency.",
+       "magnitude": 0.12,
+       "source": "assumption"
+      },
+      {
+       "phase": "secondary",
+       "type": "rebound_risk",
+       "service": "inventory-sync",
+       "name": "Inventory Sync",
+       "direction": "worsens",
+       "text": "The root fault on Inventory Sync stays active (strength 0.84 of 0.84); relief is partial or temporary and pressure can return.",
+       "magnitude": 0.5,
+       "source": "computed"
+      }
+     ],
+     "windows": {
+      "immediateMin": [
+       0,
+       15
+      ],
+      "secondaryMin": [
+       15,
+       30
+      ]
+     }
+    },
+    "cascade": {
+     "score": 0,
+     "level": "low",
+     "actionInduced": [],
+     "worstCaseHarm": [],
+     "unit": "100 = the business-critical service failing outright"
+    },
+    "transfer": {
+     "detected": true,
+     "severity": 50,
+     "level": "medium",
+     "transfersToServices": [],
+     "transfersToCustomers": false,
+     "movedInTime": true,
+     "items": [
+      {
+       "type": "cause_persists",
+       "to": [
+        "inventory-sync"
+       ],
+       "magnitude": 0.5,
+       "source": "computed",
+       "modelled": true,
+       "text": "The root fault on Inventory Sync stays active (strength 0.84 of 0.84); relief is partial or temporary and pressure can return."
+      }
+     ],
+     "note": "Severity combines the items as independent shares (1 - product of the remainders); item magnitudes are assumptions (see ASSUMPTIONS)."
+    },
+    "causeRemoved": false,
+    "scores": {
+     "effectiveness": 0,
+     "safety": 65.8,
+     "reversibility": 55.0,
+     "impact": 38.0,
+     "detail": {
+      "speed": 0.0,
+      "causeAddressed": 0.0,
+      "operationalRisk": 62,
+      "cascadeRisk": 0,
+      "transferSeverity": 50,
+      "worstCaseRegret": 0.0,
+      "serviceImpactIndex": 52.1,
+      "customerImpactIndex": 71.9,
+      "riskIndex": 34.2
+     },
+     "composite": 37.49
+    },
+    "eligible": false,
+    "ineligibleReasons": [
+     "Not predicted to return Checkout to healthy in the expected case (residual impact 54%)."
+    ],
+    "recommended": false,
+    "partialMitigation": false,
+    "rank": 4
+   },
+   {
+    "id": "restart-service-order-service",
+    "kind": "restart_service",
+    "target": "order-service",
+    "name": "Restart Order Service pods",
+    "action": "Restart all Order Service pods to release connections / clear errors.",
+    "summary": "Treats the symptom. The cause keeps affecting the service within minutes, and in-flight work is dropped.",
+    "steps": [
+     "Restart all Order Service pods"
+    ],
+    "reversibility": "none",
+    "rollbackAvailable": false,
+    "rollbackNote": "Dropped in-flight requests cannot be restored.",
+    "preconditions": [],
+    "policy": {
+     "id": "restart-service-order-service",
+     "status": "blocked",
+     "reason": "Blocked by safety policy: the action does not address the identified root cause.",
+     "rules": [
+      "P4-symptom-only"
+     ],
+     "violations": [
+      {
+       "rule": "P4-symptom-only",
+       "message": "the action does not address the identified root cause"
+      }
+     ]
+    },
+    "scenarios": {
+     "best": {
+      "recovers": false,
+      "beyondHorizon": false,
+      "recoveryMin": null,
+      "estimatedMin": 6,
+      "residualPct": 80,
+      "affected": [
+       "checkout",
+       "database-pool",
+       "inventory-api",
+       "inventory-sync",
+       "order-service"
+      ],
+      "afterStates": {
+       "inventory-sync": "critical",
+       "database-pool": "critical",
+       "inventory-api": "degraded",
+       "order-service": "degraded",
+       "payment-gateway": "healthy",
+       "checkout": "critical"
+      },
+      "businessScore": 73,
+      "businessLevel": "high",
+      "operationalRisk": {
+       "level": "medium",
+       "score": 55,
+       "note": "base 25; +20 reversibility none; +10 no rollback"
+      },
+      "modelConfidence": 0.92,
+      "trajectory": [
+       {
+        "minute": 0,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 2,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 4,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 6,
+        "errorRate": 5.8
+       },
+       {
+        "minute": 8,
+        "errorRate": 6.9
+       },
+       {
+        "minute": 10,
+        "errorRate": 7.8
+       },
+       {
+        "minute": 12,
+        "errorRate": 8.5
+       },
+       {
+        "minute": 14,
+        "errorRate": 8.9
+       },
+       {
+        "minute": 16,
+        "errorRate": 9.3
+       },
+       {
+        "minute": 18,
+        "errorRate": 9.6
+       },
+       {
+        "minute": 20,
+        "errorRate": 9.8
+       },
+       {
+        "minute": 22,
+        "errorRate": 9.9
+       },
+       {
+        "minute": 24,
+        "errorRate": 10.1
+       },
+       {
+        "minute": 26,
+        "errorRate": 10.1
+       },
+       {
+        "minute": 28,
+        "errorRate": 10.2
+       },
+       {
+        "minute": 30,
+        "errorRate": 10.3
+       }
+      ],
+      "customer": {
+       "services": [
+        {
+         "service": "checkout",
+         "name": "Checkout",
+         "avgFailedPct": 10.0,
+         "endFailedPct": 10.3,
+         "rejectedPct": 0.0,
+         "userFailurePct": 10.0
+        }
+       ],
+       "userFailurePct": 10.0,
+       "rejectedPct": 0.0
+      }
+     },
+     "expected": {
+      "recovers": false,
+      "beyondHorizon": false,
+      "recoveryMin": null,
+      "estimatedMin": 7,
+      "residualPct": 100,
+      "affected": [
+       "checkout",
+       "database-pool",
+       "inventory-api",
+       "inventory-sync",
+       "order-service"
+      ],
+      "afterStates": {
+       "inventory-sync": "critical",
+       "database-pool": "critical",
+       "inventory-api": "degraded",
+       "order-service": "degraded",
+       "payment-gateway": "healthy",
+       "checkout": "critical"
+      },
+      "businessScore": 85,
+      "businessLevel": "high",
+      "operationalRisk": {
+       "level": "medium",
+       "score": 55,
+       "note": "base 25; +20 reversibility none; +10 no rollback"
+      },
+      "modelConfidence": 0.92,
+      "trajectory": [
+       {
+        "minute": 0,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 2,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 4,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 6,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 8,
+        "errorRate": 6.9
+       },
+       {
+        "minute": 10,
+        "errorRate": 8.7
+       },
+       {
+        "minute": 12,
+        "errorRate": 10.1
+       },
+       {
+        "minute": 14,
+        "errorRate": 11.1
+       },
+       {
+        "minute": 16,
+        "errorRate": 11.9
+       },
+       {
+        "minute": 18,
+        "errorRate": 12.5
+       },
+       {
+        "minute": 20,
+        "errorRate": 12.9
+       },
+       {
+        "minute": 22,
+        "errorRate": 13.2
+       },
+       {
+        "minute": 24,
+        "errorRate": 13.5
+       },
+       {
+        "minute": 26,
+        "errorRate": 13.6
+       },
+       {
+        "minute": 28,
+        "errorRate": 13.8
+       },
+       {
+        "minute": 30,
+        "errorRate": 13.9
+       }
+      ],
+      "customer": {
+       "services": [
+        {
+         "service": "checkout",
+         "name": "Checkout",
+         "avgFailedPct": 12.4,
+         "endFailedPct": 13.9,
+         "rejectedPct": 0.0,
+         "userFailurePct": 12.4
+        }
+       ],
+       "userFailurePct": 12.4,
+       "rejectedPct": 0.0
+      }
+     },
+     "worst": {
+      "recovers": false,
+      "beyondHorizon": false,
+      "recoveryMin": null,
+      "estimatedMin": 10,
+      "residualPct": 107,
+      "affected": [
+       "checkout",
+       "database-pool",
+       "inventory-api",
+       "inventory-sync",
+       "order-service"
+      ],
+      "afterStates": {
+       "inventory-sync": "critical",
+       "database-pool": "critical",
+       "inventory-api": "degraded",
+       "order-service": "degraded",
+       "payment-gateway": "healthy",
+       "checkout": "critical"
+      },
+      "businessScore": 89,
+      "businessLevel": "high",
+      "operationalRisk": {
+       "level": "medium",
+       "score": 55,
+       "note": "base 25; +20 reversibility none; +10 no rollback"
+      },
+      "modelConfidence": 0.92,
+      "trajectory": [
+       {
+        "minute": 0,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 2,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 4,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 6,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 8,
+        "errorRate": 14.2
+       },
+       {
+        "minute": 10,
+        "errorRate": 5.8
+       },
+       {
+        "minute": 12,
+        "errorRate": 7.9
+       },
+       {
+        "minute": 14,
+        "errorRate": 9.5
+       },
+       {
+        "minute": 16,
+        "errorRate": 10.6
+       },
+       {
+        "minute": 18,
+        "errorRate": 11.5
+       },
+       {
+        "minute": 20,
+        "errorRate": 12.2
+       },
+       {
+        "minute": 22,
+        "errorRate": 12.7
+       },
+       {
+        "minute": 24,
+        "errorRate": 13.1
+       },
+       {
+        "minute": 26,
+        "errorRate": 13.3
+       },
+       {
+        "minute": 28,
+        "errorRate": 13.6
+       },
+       {
+        "minute": 30,
+        "errorRate": 13.7
+       }
+      ],
+      "customer": {
+       "services": [
+        {
+         "service": "checkout",
+         "name": "Checkout",
+         "avgFailedPct": 12.4,
+         "endFailedPct": 13.9,
+         "rejectedPct": 0.0,
+         "userFailurePct": 12.4
+        }
+       ],
+       "userFailurePct": 12.4,
+       "rejectedPct": 0.0
+      }
+     }
+    },
+    "consequences": {
+     "immediate": [
+      {
+       "phase": "immediate",
+       "type": "disruption",
+       "service": "order-service",
+       "name": "Order Service",
+       "direction": "worsens",
+       "text": "In-flight requests on Order Service are dropped while it restarts.",
+       "source": "assumption",
+       "magnitude": 0.6
+      }
+     ],
+     "secondary": [
+      {
+       "phase": "secondary",
+       "type": "side_effect",
+       "service": "order-service",
+       "name": "Order Service",
+       "direction": "worsens",
+       "text": "In-flight requests are dropped.",
+       "magnitude": 0.25,
+       "source": "assumption"
+      },
+      {
+       "phase": "secondary",
+       "type": "rebound_risk",
+       "service": "inventory-sync",
+       "name": "Inventory Sync",
+       "direction": "worsens",
+       "text": "The root fault on Inventory Sync stays active (strength 0.84 of 0.84); relief is partial or temporary and pressure can return.",
+       "magnitude": 0.5,
+       "source": "computed"
+      }
+     ],
+     "windows": {
+      "immediateMin": [
+       0,
+       7
+      ],
+      "secondaryMin": [
+       7,
+       30
+      ]
+     }
+    },
+    "cascade": {
+     "score": 0,
+     "level": "low",
+     "actionInduced": [],
+     "worstCaseHarm": [],
+     "unit": "100 = the business-critical service failing outright"
+    },
+    "transfer": {
+     "detected": true,
+     "severity": 62,
+     "level": "medium",
+     "transfersToServices": [],
+     "transfersToCustomers": false,
+     "movedInTime": true,
+     "items": [
+      {
+       "type": "cause_persists",
+       "to": [
+        "inventory-sync"
+       ],
+       "magnitude": 0.5,
+       "source": "computed",
+       "modelled": true,
+       "text": "The root fault on Inventory Sync stays active (strength 0.84 of 0.84); relief is partial or temporary and pressure can return."
+      },
+      {
+       "type": "other_domain",
+       "to": [
+        "outside the dependency model"
+       ],
+       "magnitude": 0.25,
+       "source": "assumption",
+       "modelled": false,
+       "text": "In-flight requests are dropped (catalogue cost 25; not modelled as a service)."
+      }
+     ],
+     "note": "Severity combines the items as independent shares (1 - product of the remainders); item magnitudes are assumptions (see ASSUMPTIONS)."
+    },
+    "causeRemoved": false,
+    "scores": {
+     "effectiveness": 0,
+     "safety": 0,
+     "reversibility": 7.0,
+     "impact": 13.2,
+     "detail": {
+      "speed": 0.0,
+      "causeAddressed": 0.0,
+      "operationalRisk": 55,
+      "cascadeRisk": 0,
+      "transferSeverity": 62,
+      "worstCaseRegret": 0.0,
+      "serviceImpactIndex": 86.2,
+      "customerImpactIndex": 87.3,
+      "riskIndex": 34.8
+     },
+     "composite": 4.35
+    },
+    "eligible": false,
+    "ineligibleReasons": [
+     "Blocked by safety policy: the action does not address the identified root cause.",
+     "Not predicted to return Checkout to healthy in the expected case (residual impact 100%)."
+    ],
+    "recommended": false,
+    "partialMitigation": false,
+    "rank": 5
+   }
+  ],
+  "ranking": {
+   "weights": {
+    "effectiveness": 0.3,
+    "safety": 0.3,
+    "impact": 0.25,
+    "reversibility": 0.15
+   },
+   "defaultWeights": {
+    "effectiveness": 0.3,
+    "safety": 0.3,
+    "impact": 0.25,
+    "reversibility": 0.15
+   },
+   "order": [
+    "revert-change-inventory-sync",
+    "isolate-and-failover-inventory-sync",
+    "shed-load-checkout",
+    "scale-resource-database-pool",
+    "restart-service-order-service"
+   ],
+   "recommended": "revert-change-inventory-sync",
+   "bestPartialMitigation": null,
+   "margin": 31.56,
+   "sensitivity": {
+    "profiles": [
+     {
+      "profile": "balanced",
+      "weights": {
+       "effectiveness": 0.3,
+       "safety": 0.3,
+       "impact": 0.25,
+       "reversibility": 0.15
+      },
+      "topChoice": "revert-change-inventory-sync"
+     },
+     {
+      "profile": "safety_first",
+      "weights": {
+       "effectiveness": 0.2,
+       "safety": 0.5,
+       "impact": 0.2,
+       "reversibility": 0.1
+      },
+      "topChoice": "revert-change-inventory-sync"
+     },
+     {
+      "profile": "effectiveness_first",
+      "weights": {
+       "effectiveness": 0.5,
+       "safety": 0.2,
+       "impact": 0.2,
+       "reversibility": 0.1
+      },
+      "topChoice": "revert-change-inventory-sync"
+     },
+     {
+      "profile": "impact_first",
+      "weights": {
+       "effectiveness": 0.2,
+       "safety": 0.2,
+       "impact": 0.5,
+       "reversibility": 0.1
+      },
+      "topChoice": "revert-change-inventory-sync"
+     },
+     {
+      "profile": "reversibility_first",
+      "weights": {
+       "effectiveness": 0.2,
+       "safety": 0.2,
+       "impact": 0.2,
+       "reversibility": 0.4
+      },
+      "topChoice": "revert-change-inventory-sync"
+     }
+    ],
+    "stability": 1.0,
+    "note": "Share of weight profiles (balanced, safety-first, effectiveness-first, impact-first, reversibility-first and yours) under which the recommendation stays first."
+   },
+   "explanation": "'Revert config 8f31c2 on Inventory Sync' ranks first (composite 82.54): expected recovery in 9 min (best 7, worst not within the horizon), residual impact 8%, safety 95.8, reversibility full. 'Revert config 8f31c2 on Inventory Sync' is safer than 'Isolate Inventory Sync and fail over reads to a replica' (safety 95.8 vs 52.7): problem-transfer severity 0 vs 76; operational risk 12 vs 81; reversibility score 100 vs 38.5. 'Revert config 8f31c2 on Inventory Sync' is safer than 'Shed 35% of Checkout traffic' (safety 95.8 vs 76): problem-transfer severity 0 vs 68; operational risk 12 vs 20. It is also ineligible: Not predicted to return Checkout to healthy in the expected case (residual impact 84%). 'Revert config 8f31c2 on Inventory Sync' is safer than 'Scale Database Pool and restart dependants' (safety 95.8 vs 65.8): problem-transfer severity 0 vs 50; operational risk 12 vs 62; reversibility score 100 vs 55. It is also ineligible: Not predicted to return Checkout to healthy in the expected case (residual impact 54%). 'Restart Order Service pods' is blocked by safety policy and cannot be approved; 'Revert config 8f31c2 on Inventory Sync' passes it. Simulated estimates, not guaranteed outcomes. Every figure comes from a model of this estate calibrated on current telemetry, with the assumptions listed below. Nothing was executed and nothing is claimed to have recovered.",
+   "comparisons": [
+    {
+     "versus": "isolate-and-failover-inventory-sync",
+     "versusName": "Isolate Inventory Sync and fail over reads to a replica",
+     "saferThanAlternative": true,
+     "safetyRecommended": 95.8,
+     "safetyAlternative": 52.7,
+     "advantages": [
+      "problem-transfer severity 0 vs 76",
+      "operational risk 12 vs 81",
+      "reversibility score 100 vs 38.5"
+     ],
+     "tradeOffs": [],
+     "text": "'Revert config 8f31c2 on Inventory Sync' is safer than 'Isolate Inventory Sync and fail over reads to a replica' (safety 95.8 vs 52.7): problem-transfer severity 0 vs 76; operational risk 12 vs 81; reversibility score 100 vs 38.5."
+    },
+    {
+     "versus": "shed-load-checkout",
+     "versusName": "Shed 35% of Checkout traffic",
+     "saferThanAlternative": true,
+     "safetyRecommended": 95.8,
+     "safetyAlternative": 76.0,
+     "advantages": [
+      "problem-transfer severity 0 vs 68",
+      "operational risk 12 vs 20"
+     ],
+     "tradeOffs": [],
+     "text": "'Revert config 8f31c2 on Inventory Sync' is safer than 'Shed 35% of Checkout traffic' (safety 95.8 vs 76): problem-transfer severity 0 vs 68; operational risk 12 vs 20. It is also ineligible: Not predicted to return Checkout to healthy in the expected case (residual impact 84%)."
+    },
+    {
+     "versus": "scale-resource-database-pool",
+     "versusName": "Scale Database Pool and restart dependants",
+     "saferThanAlternative": true,
+     "safetyRecommended": 95.8,
+     "safetyAlternative": 65.8,
+     "advantages": [
+      "problem-transfer severity 0 vs 50",
+      "operational risk 12 vs 62",
+      "reversibility score 100 vs 55"
+     ],
+     "tradeOffs": [],
+     "text": "'Revert config 8f31c2 on Inventory Sync' is safer than 'Scale Database Pool and restart dependants' (safety 95.8 vs 65.8): problem-transfer severity 0 vs 50; operational risk 12 vs 62; reversibility score 100 vs 55. It is also ineligible: Not predicted to return Checkout to healthy in the expected case (residual impact 54%)."
+    },
+    {
+     "versus": "restart-service-order-service",
+     "versusName": "Restart Order Service pods",
+     "saferThanAlternative": true,
+     "safetyRecommended": 95.8,
+     "safetyAlternative": 0,
+     "advantages": [
+      "reversibility score 100 vs 7",
+      "problem-transfer severity 0 vs 62",
+      "operational risk 12 vs 55"
+     ],
+     "tradeOffs": [],
+     "text": "'Restart Order Service pods' is blocked by safety policy and cannot be approved; 'Revert config 8f31c2 on Inventory Sync' passes it."
+    }
+   ],
+   "dimensions": {
+    "effectiveness": "recovery in the expected and worst case, speed, and whether the root cause is removed",
+    "safety": "100 minus operational risk, cascade risk, problem-transfer severity and worst-case regret; 0 if blocked by policy",
+    "reversibility": "how fully the action can be undone (full 100, partial 55, none 10; x0.7 without rollback)",
+    "impact": "100 minus predicted service impact and customer failure rate (relative to doing nothing)"
+   }
+  },
+  "assumptions": [
+   "Expected case = the existing recovery simulator, unchanged. Best case closes 50% of the gap to full action efficacy, lowers calibrated propagation gains by 10% and shortens estimated time by 25%.",
+   "Worst case keeps 50% of the catalogue efficacy, raises propagation gains by 15% (never above the catalogue maximum), multiplies estimated time by 1.6 (+3 min per unverified precondition) and assumes unverified capacity headroom is only 1.25x.",
+   "Action efficacy values are catalogue defaults (app/effects.py), not measurements from this estate.",
+   "Restarts add 60% transient stress to the restarted service; rolling restarts add 30% to each dependant (documented assumptions).",
+   "Customer impact is the predicted share of failed or rejected requests on customer-facing services (services nothing else depends on). Request volumes are not available, so customer COUNTS are not estimated.",
+   "Problem transfer combines graph-computed stress shifts with catalogue side effects. Side effects outside the dependency model (for example stale reads) are flagged but not quantified beyond the catalogue cost.",
+   "Recovery means the alerting service returns to the healthy state within a 30-minute horizon; a slower recovery is reported as 'beyond the horizon', not as recovery.",
+   "Best and worst are bounds: customer figures in the best case never exceed the expected case and in the worst case never fall below it.",
+   "Services without telemetry are not modelled; their state is never invented."
+  ],
+  "reproducibilityHash": "f163b8f596a1ef7d",
+  "llm": {
+   "status": "not_requested",
+   "role": "An optional language model may only narrate the finished result. It cannot change any number, score or ranking."
+  },
+  "generatedAt": 1797734085985
+ },
+ "graph": {
+  "incidentId": "INC-2042",
+  "services": [
+   {
+    "id": "inventory-sync",
+    "name": "Inventory Sync",
+    "kind": "Batch worker",
+    "state": "critical",
+    "metrics": {
+     "latencyMs": 4200,
+     "errorRate": 2.1,
+     "utilization": 91
+    },
+    "owner": "Supply Platform",
+    "lastTelemetryAt": 1797734081995,
+    "note": "Source of the fault: INVENTORY_SYNC_WORKERS 4 \u2192 32 (8f31c2)."
+   },
+   {
+    "id": "database-pool",
+    "name": "Database Pool",
+    "kind": "Connection pool",
+    "state": "critical",
+    "metrics": {
+     "latencyMs": 1850,
+     "errorRate": 7.4,
+     "utilization": 98
+    },
+    "owner": "Data Platform",
+    "lastTelemetryAt": 1797734081995,
+    "note": null
+   },
+   {
+    "id": "inventory-api",
+    "name": "Inventory API",
+    "kind": "HTTP service",
+    "state": "degraded",
+    "metrics": {
+     "latencyMs": 1320,
+     "errorRate": 5.2,
+     "utilization": 64
+    },
+    "owner": "Supply Platform",
+    "lastTelemetryAt": 1797734081995,
+    "note": null
+   },
+   {
+    "id": "order-service",
+    "name": "Order Service",
+    "kind": "HTTP service",
+    "state": "degraded",
+    "metrics": {
+     "latencyMs": 940,
+     "errorRate": 6.8,
+     "utilization": 71
+    },
+    "owner": "Commerce Core",
+    "lastTelemetryAt": 1797734081995,
+    "note": null
+   },
+   {
+    "id": "payment-gateway",
+    "name": "Payment Gateway",
+    "kind": "External integration",
+    "state": "healthy",
+    "metrics": {
+     "latencyMs": 175,
+     "errorRate": 0.3,
+     "utilization": 33
+    },
+    "owner": "Payments",
+    "lastTelemetryAt": 1797734081995,
+    "note": null
+   },
+   {
+    "id": "checkout",
+    "name": "Checkout",
+    "kind": "HTTP service",
+    "state": "critical",
+    "metrics": {
+     "latencyMs": 2650,
+     "errorRate": 14.2,
+     "utilization": 58
+    },
+    "owner": "Commerce Core",
+    "lastTelemetryAt": 1797734081995,
+    "note": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "e-sync-pool",
+    "from": "inventory-sync",
+    "to": "database-pool",
+    "label": "holds connections"
+   },
+   {
+    "id": "e-pool-api",
+    "from": "database-pool",
+    "to": "inventory-api",
+    "label": "serves queries"
+   },
+   {
+    "id": "e-pool-order",
+    "from": "database-pool",
+    "to": "order-service",
+    "label": "serves queries"
+   },
+   {
+    "id": "e-api-order",
+    "from": "inventory-api",
+    "to": "order-service",
+    "label": "stock lookups"
+   },
+   {
+    "id": "e-order-checkout",
+    "from": "order-service",
+    "to": "checkout",
+    "label": "places orders"
+   },
+   {
+    "id": "e-pay-checkout",
+    "from": "payment-gateway",
+    "to": "checkout",
+    "label": "authorises payments"
+   }
+  ],
+  "rootCauseId": "inventory-sync",
+  "affectedIds": [
+   "checkout",
+   "database-pool",
+   "inventory-api",
+   "inventory-sync",
+   "order-service"
+  ],
+  "frames": [
+   {
+    "atSec": 0,
+    "label": "Baseline: all services nominal",
+    "states": {
+     "inventory-sync": "healthy",
+     "database-pool": "healthy",
+     "inventory-api": "healthy",
+     "order-service": "healthy",
+     "payment-gateway": "healthy",
+     "checkout": "healthy"
+    }
+   },
+   {
+    "atSec": 1,
+    "label": "Inventory Sync fault begins",
+    "states": {
+     "inventory-sync": "critical"
+    }
+   },
+   {
+    "atSec": 2,
+    "label": "Pressure reaches Database Pool",
+    "states": {
+     "database-pool": "critical"
+    }
+   },
+   {
+    "atSec": 3,
+    "label": "Pressure reaches Inventory API, Order Service",
+    "states": {
+     "inventory-api": "degraded",
+     "order-service": "degraded"
+    }
+   },
+   {
+    "atSec": 4,
+    "label": "Pressure reaches Checkout",
+    "states": {
+     "checkout": "critical"
+    }
+   }
+  ],
+  "analysis": {
+   "directDependencies": [],
+   "directDependents": [
+    "database-pool"
+   ],
+   "downstream": [
+    "checkout",
+    "database-pool",
+    "inventory-api",
+    "order-service"
+   ],
+   "criticalPaths": [
+    {
+     "target": "checkout",
+     "path": [
+      "inventory-sync",
+      "database-pool",
+      "inventory-api",
+      "order-service",
+      "checkout"
+     ],
+     "transmission": 1.19,
+     "hops": 4
+    },
+    {
+     "target": "checkout",
+     "path": [
+      "inventory-sync",
+      "database-pool",
+      "order-service",
+      "checkout"
+     ],
+     "transmission": 1.19,
+     "hops": 3
+    }
+   ],
+   "businessImpact": {
+    "score": 59.7,
+    "level": "high",
+    "businessCriticalAffected": [
+     "checkout",
+     "order-service"
+    ]
+   },
+   "blastPct": 83.3,
+   "unknown": []
+  }
+ }
+}

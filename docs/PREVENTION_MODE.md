@@ -1,12 +1,12 @@
 # Prevention Mode: architecture and backend contract
 
-Prevention Mode (route `/prevention`, nav entry in `src/app/nav.ts`) answers one question: **what could break our infrastructure next, and what should we do today to prevent it?**
+Prevention Mode (route `/prevention`, nav entry in `frontend/src/app/nav.ts`) answers one question: **what could break our infrastructure next, and what should we do today to prevent it?**
 Everything it shows is **simulated** from a synthetic topology. It never claims to measure production, and it never predicts *when* an outage will happen.
 
 ## Layout
 
 ```
-src/prevention/
+frontend/src/prevention/
   types/       Shared TypeScript types. These are also the wire contract (see below).
   data/        Synthetic fixtures: infrastructure graph, 8 scenarios, 8 improvements. Deep-frozen.
   engine/      Deterministic prototype algorithms (graph, simulate, weaknesses, score, recommendations, compare, report).
@@ -62,7 +62,7 @@ class Wire(BaseModel):
 
 All routes are under `/api/prevention`. **None of these exist yet.** `http.provider.ts` is written against them and is only used when `VITE_PREVENTION_PROVIDER=http`.
 
-| Method and path | Request | Response (type in `src/prevention/types/index.ts`) |
+| Method and path | Request | Response (type in `frontend/src/prevention/types/index.ts`) |
 |---|---|---|
 | `POST /scan` | `ScanRequest` `{ infrastructureId?, scoreConfig? }` | `ScanResponse` `{ scanId, scannedAt, graph, score, weaknesses, recommendations, improvements, scenarios, notice }` |
 | `GET /scenarios` | none | `Scenario[]` |
@@ -90,7 +90,7 @@ Shape notes for the Pydantic models:
 ## Connecting the FastAPI backend
 
 1. Implement the endpoints above (SQLite for persisted scans and reports is fine).
-2. `cp .env.example .env`, then set `VITE_PREVENTION_PROVIDER=http`. The base URL is `VITE_OPSPILOT_API_URL`, or Part 2's `VITE_API_BASE_URL` if that is empty, or `http://localhost:8000`.
+2. `cd frontend && cp .env.example .env`, then set `VITE_PREVENTION_PROVIDER=http`. The base URL is `VITE_OPSPILOT_API_URL`, or Part 2's `VITE_API_BASE_URL` if that is empty, or `http://localhost:8000`.
 3. Enable CORS for the Vite dev origin on the backend.
 4. Restart `npm run dev`. The section bar badge changes from "Mock provider" to the API URL.
 
@@ -111,7 +111,7 @@ No UI code changes are needed. If a response differs from the types, TypeScript 
 ## Testing
 
 ```
-npm run typecheck
+cd frontend && npm run typecheck
 npm test            # engine tests + UI smoke tests (jsdom)
 npm run build
 ```

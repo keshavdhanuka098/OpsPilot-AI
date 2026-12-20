@@ -375,6 +375,8 @@ def test_action_changed_after_approval_was_requested_is_refused_even_though_the_
     a = e.wait_approval(aid, "failed")
     assert "changed after" in a["failureReason"]
     assert e.plat.store.get("incidents", iid)["executionId"] is None and not a["consumedAt"]
+    # refused by the handler's own recomputation BEFORE the ticket was ever marked approved (not merely caught later by consume())
+    assert "approval.approved" not in e.audit_events(iid)
 
 
 def test_ticket_for_another_incident_or_strategy_is_refused(env):
@@ -502,6 +504,68 @@ def test_gateway_request_reuse_across_tickets_fails_closed(env):
     e.gw.approve()  # approver approves what they saw (A's arguments)
     time.sleep(0.2)
     assert e.plat.store.get("incidents", i2)["executionId"] is None and e.plat.store.get("incidents", i1)["executionId"] is None
+
+
+def test_orphan_request_raised_after_a_denial_cannot_be_joined_by_the_next_ticket(env):
+    """After a denial TrueFoundry raises a NEW request (carrying the denied ticket's arguments). It is not argument-bound, so if the next
+    ticket joined it, an approver reviewing the OLD arguments would release the NEW action. The orphan id must count as a collision."""
+    e = env()
+    i1, a1 = e.incident("pool-exhaustion")
+    e.wait_pending_seen(a1)
+    e.gw.deny()
+    first = e.wait_approval(a1, "rejected")
+    orphan = first["orphanGatewayRequestId"]
+    assert orphan and orphan != first["gatewayRequestId"]
+    i2, a2 = e.incident("bad-deploy-order")
+    b = e.wait_approval(a2, "failed")
+    assert b["gatewayConflict"] and orphan in b["failureReason"] and "belongs to approval" in b["failureReason"]
+    e.gw.approve()  # an approver approves the orphan they were shown (ticket 1's arguments)
+    time.sleep(0.3)
+    assert e.plat.store.get("incidents", i2)["executionId"] is None and e.plat.store.get("incidents", i1)["executionId"] is None
+
+
+def _pending_ticket(e):
+    iid, aid = e.incident()
+    e.wait_pending_seen(aid)
+    return iid, aid
+
+
+def test_handler_refuses_a_ticket_that_was_not_issued_for_truefoundry(env):
+    e = env()
+    iid, aid = _pending_ticket(e)
+    e.plat.approvals.patch(aid, backend="local")
+    r = e.call_tool(e.args_of(aid))
+    assert r["isError"] and "not issued for TrueFoundry" in r["content"][0]["text"]
+    assert e.plat.store.get("incidents", iid)["executionId"] is None
+
+
+def test_handler_refuses_a_ticket_that_is_not_the_single_in_flight_one(env):
+    e = env()
+    iid, aid = _pending_ticket(e)
+    e.plat.tf.active_id = "APR-999"
+    r = e.call_tool(e.args_of(aid))
+    assert r["isError"] and "single in-flight" in r["content"][0]["text"]
+    assert e.plat.store.get("incidents", iid)["executionId"] is None
+
+
+def test_handler_refuses_a_ticket_flagged_with_a_gateway_collision(env):
+    e = env()
+    iid, aid = _pending_ticket(e)
+    e.plat.approvals.patch(aid, gatewayConflict="request belongs to another ticket")
+    r = e.call_tool(e.args_of(aid))
+    assert r["isError"] and "collision" in r["content"][0]["text"]
+    assert e.plat.store.get("incidents", iid)["executionId"] is None
+
+
+def test_pending_result_without_a_request_id_fails_closed(env):
+    """Without approval_request_id OpsPilot cannot correlate or collision-check the request, so it must not wait on it."""
+    e = env()
+    e.gw._pending_response = lambda body, rid: httpx.Response(200, json={"jsonrpc": "2.0", "id": body["id"], "result": {
+        "content": [{"type": "text", "text": "pending"}], "isError": False, "_meta": {"approval_status": "pending"}}})
+    iid, aid = e.incident()
+    a = e.wait_approval(aid, "failed")
+    assert "no approval_request_id" in a["failureReason"]
+    assert e.plat.store.get("incidents", iid)["executionId"] is None
 
 
 def test_cancel_stops_polling_escalates_and_blocks_later_gateway_approval(env):

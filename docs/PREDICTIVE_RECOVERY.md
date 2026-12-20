@@ -31,4 +31,4 @@ Hard gates: a strategy blocked by policy, not predicted to recover, or worse tha
 Recovery page, "Predictive Recovery Intelligence" panel: ranking chart, radar trade-offs, best/expected/worst timeline and trajectories, cascade graph, problem-transfer card, dependency exposure, weight sliders, case toggle. The demo provider refuses with a clear message instead of faking data.
 
 ## Tests
-`backend/tests/test_predictive.py` (76) and `src/components/predictive/__tests__`.
+`backend/tests/test_predictive.py` (76) and `frontend/src/components/predictive/__tests__`.

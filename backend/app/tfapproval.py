@@ -182,7 +182,7 @@ class TFCoordinator:
                           "OpsPilot treats this as NOT approved. A new orphan request may be pending in TrueFoundry; an approver should deny it.",
                           extra=dict(gatewayStatus="denied_or_expired", orphanGatewayRequestId=rid, rejectionInferred=True))
                 return True
-            clash = next((x["id"] for x in self.plat.store.list("approvals") if x["id"] != aid and x.get("gatewayRequestId") == rid), None)
+            clash = next((x["id"] for x in self.plat.store.list("approvals") if x["id"] != aid and rid in (x.get("gatewayRequestId"), x.get("orphanGatewayRequestId"))), None)  # orphan = request raised after another ticket's denial/expiry: it carries THAT ticket's arguments
             if clash:
                 msg = f"TrueFoundry reused pending request {rid} that belongs to approval {clash}. The approver would be reviewing different arguments. Ask an approver to deny it in TrueFoundry, then request approval again."
                 self.plat.store.audit(SYSTEM.user, SYSTEM.auth, "gateway.request_collision", iid, {"approvalId": aid, "otherApprovalId": clash, "gatewayRequestId": rid})

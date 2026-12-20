@@ -1,0 +1,128 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --obsidian: #08090b;
+    --deep: #0b0d10;
+    --charcoal: #121519;
+    --elevated: #181c21;
+    --line: #292d32;
+    --gold: #c9a96e;
+    --gold-muted: #a88952;
+    --gold-pale: #e5d2a8;
+    --ivory: #f4f1ea;
+    --mute: #93979d;
+    --success: #42b883;
+    --warning: #e5ae55;
+    --critical: #e16d69;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background: var(--obsidian);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-obsidian font-sans text-ivory antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: rgba(201, 169, 110, 0.35);
+    color: var(--ivory);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+  }
+
+  section[id] {
+    scroll-margin-top: 72px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-[1280px] px-6 md:px-10;
+  }
+
+  .eyebrow {
+    @apply font-mono text-[11px] uppercase tracking-label text-gold;
+  }
+
+  .display {
+    @apply font-display font-semibold uppercase leading-[1.02] tracking-[0.03em];
+  }
+
+  .gold-text {
+    background-image: linear-gradient(100deg, #e5d2a8 0%, #c9a96e 42%, #a88952 68%, #e5d2a8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+
+  .panel {
+    @apply rounded-lg border border-line bg-charcoal/80 shadow-card;
+  }
+
+  .lead {
+    @apply text-[17px] leading-[1.7] text-mute md:text-[18px];
+  }
+
+  .perspective-grid {
+    background-image:
+      linear-gradient(to right, rgba(201, 169, 110, 0.16) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(201, 169, 110, 0.16) 1px, transparent 1px);
+    background-size: 72px 72px;
+    transform: perspective(520px) rotateX(64deg);
+    transform-origin: 50% 100%;
+    -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 85%);
+    mask-image: linear-gradient(to top, #000 0%, transparent 85%);
+  }
+}
+
+@layer utilities {
+  .font-display { font-variant-numeric: lining-nums; }
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* ---------- React Flow dark theme ---------- */
+.react-flow {
+  --xy-background-color: transparent;
+  --xy-edge-stroke-default: #3a3f46;
+  --xy-minimap-background-color-default: #0b0d10;
+  --xy-minimap-mask-background-color-default: rgba(8, 9, 11, 0.7);
+  --xy-controls-button-background-color-default: #181c21;
+  --xy-controls-button-background-color-hover-default: #22272d;
+  --xy-controls-button-color-default: #f4f1ea;
+  --xy-controls-button-border-color-default: #292d32;
+  --xy-attribution-background-color-default: transparent;
+}
+.react-flow__attribution { display: none; }
+.react-flow__controls { box-shadow: none; border: 1px solid #292d32; border-radius: 8px; overflow: hidden; }
+.react-flow__controls-button { border-bottom: 1px solid #292d32; }
+.react-flow__controls-button svg { fill: currentColor; }
+.react-flow__minimap { border: 1px solid #292d32; border-radius: 8px; overflow: hidden; }
+.react-flow__node { cursor: pointer; }
+.rf-edge-flow { stroke-dasharray: 7 7; animation: rf-dash 0.9s linear infinite; }
+@keyframes rf-dash { to { stroke-dashoffset: -14; } }
+@media (prefers-reduced-motion: reduce) { .rf-edge-flow { animation: none; } }
+
+/* ---------- Prevention Mode: failure-propagation edge animation ---------- */
+@keyframes op-dash { to { stroke-dashoffset: 24; } }
+.op-edge-flow { animation: op-dash 0.8s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .op-edge-flow { animation: none; } }
