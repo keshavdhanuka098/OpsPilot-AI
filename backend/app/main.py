@@ -79,12 +79,15 @@ class ValidateIn(BaseModel):
     reversibility: Literal["full", "partial", "none"] = "full"
 
 
-def create_app(settings: Settings | None = None, platform: Platform | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, platform: Platform | None = None, dataset_service=None) -> FastAPI:
     settings = settings or Settings.from_env()
     problems = settings.truefoundry_problems()
     if problems:
         raise RuntimeError("OPSPILOT_APPROVAL_BACKEND=truefoundry is not correctly configured:\n - " + "\n - ".join(problems))
     plat = platform or Platform(settings)
+    from datasets import DatasetError
+    from datasets.service import DatasetService
+    datasets_svc = dataset_service or DatasetService()   # read-only evidence DB; never OPSPILOT_DB
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -195,6 +198,36 @@ def create_app(settings: Settings | None = None, platform: Platform | None = Non
     async def predictive_latest(iid: str, _: str = Depends(read_env), p: Principal = Depends(principal)):
         """The most recent stored analysis for an incident (404 if none has been run)."""
         return plat.latest_prediction(iid)
+
+    # ------------------------- evidence database (additive, read-only; see docs/DATASET_INTEGRATION.md). Ground truth is NEVER served.
+    def _ds(fn, *a):
+        try:
+            return fn(*a)
+        except DatasetError as e:
+            raise HTTPException(e.status, str(e))
+
+    @app.get("/api/datasets/status")
+    async def datasets_status(_: str = Depends(read_env), p: Principal = Depends(principal)):
+        return await asyncio.to_thread(_ds, datasets_svc.status)
+
+    @app.get("/api/datasets/incidents")
+    async def datasets_incidents(_: str = Depends(read_env), p: Principal = Depends(principal)):
+        return await asyncio.to_thread(_ds, datasets_svc.incidents)
+
+    @app.post("/api/datasets/incidents/{iid}/analyze")
+    async def datasets_analyze(iid: str, _: str = Depends(read_env), p: Principal = Depends(principal)):
+        """Run the existing intelligence engine on a stored incident. Read-only; executes nothing."""
+        if not p.at_least("operator"):
+            raise HTTPException(403, "Your role may not run analyses.")
+        rep = await asyncio.to_thread(_ds, datasets_svc.analyze, iid)
+        d = rep["decision"]
+        plat.store.audit(p.user, p.auth, "dataset.analyzed", None, dict(datasetIncident=iid, sha256=rep["dataset"]["source"]["sha256"], action=d["action"], confidence=round(d["confidence"], 3)))
+        return rep
+
+    @app.get("/api/datasets/incidents/{iid}/predictive-compatibility")
+    async def datasets_predictive(iid: str, _: str = Depends(read_env), p: Principal = Depends(principal)):
+        """Overlap-only report: what of this incident Predictive Recovery could use, and what blocks it."""
+        return await asyncio.to_thread(_ds, datasets_svc.predictive, iid)
 
     @app.get("/api/incidents/scenarios")
     async def scenarios(_: str = Depends(read_env), p: Principal = Depends(principal)):

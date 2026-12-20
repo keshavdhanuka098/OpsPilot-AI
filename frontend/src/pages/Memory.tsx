@@ -27,7 +27,7 @@ function Details({ rec, onClose, onOpen }: { rec: MemoryRecord | undefined; onCl
       <SheetContent width="max-w-xl" aria-describedby={undefined}>
         {rec && (
           <div className="flex h-full flex-col overflow-y-auto p-6">
-            <p className="eyebrow">{rec.id}</p>
+            <p className="text-[12px] font-medium tracking-[0.02em] text-gold">{rec.id}</p>
             <SheetTitle className="mt-3 pr-8">{rec.title}</SheetTitle>
             <SheetDescription className="mt-1 text-[13px] text-mute">{fmtDateTime(rec.occurredAt)}</SheetDescription>
             <div className="mt-4 flex flex-wrap gap-2"><SeverityBadge severity={rec.severity} /><Badge tone={OUTCOME[rec.outcome].tone}>{OUTCOME[rec.outcome].label}</Badge>{rec.source && <Badge tone="neutral">{rec.source === "seed" ? "Synthetic seed record" : "Recorded by this backend"}</Badge>}</div>
@@ -39,9 +39,9 @@ function Details({ rec, onClose, onOpen }: { rec: MemoryRecord | undefined; onCl
               <KV label="Resolution time">{rec.resolutionMin == null ? "Not resolved by agents" : `${rec.resolutionMin} min`}</KV>
               <KV label="Affected services"><span className="flex flex-wrap gap-1.5">{rec.affectedServices.map((s) => <Badge key={s}>{s}</Badge>)}</span></KV>
             </dl>
-            <h3 className="mt-6 font-mono text-[10.5px] uppercase tracking-label text-gold">Lessons</h3>
+            <h3 className="mt-6 app-section">Lessons</h3>
             <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[13px] text-ivory">{rec.lessons.map((l) => <li key={l}>{l}</li>)}</ul>
-            <h3 className="mt-6 font-mono text-[10.5px] uppercase tracking-label text-gold">Similar incidents</h3>
+            <h3 className="mt-6 app-section">Similar incidents</h3>
             {sim.isPending && <Skeleton className="mt-3 h-24" />}
             {sim.isError && <p className="mt-2 text-[13px] text-critical">Could not load similar incidents.</p>}
             {sim.data && sim.data.data.length === 0 && <p className="mt-2 text-[13px] text-mute">Nothing similar enough was found.</p>}
@@ -108,7 +108,7 @@ function Body({ records }: { records: MemoryRecord[] }) {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[920px] text-left text-[13px]">
-              <thead className="font-mono text-[10px] uppercase tracking-label text-mute">
+              <thead className="app-label">
                 <tr className="border-b border-line"><th className="px-5 py-3 font-normal">Incident</th><th className="px-3 font-normal">Root cause</th><th className="px-3 font-normal">Severity</th><th className="px-3 font-normal">Services</th><th className="px-3 font-normal">Recovery action</th><th className="px-3 text-right font-normal">Time</th><th className="px-5 font-normal">Outcome</th></tr>
               </thead>
               <tbody>

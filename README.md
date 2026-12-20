@@ -22,8 +22,10 @@ human-gated recovery, and a Prevention Mode that looks for weaknesses before the
 7. [TrueFoundry approvals](#truefoundry-approvals-optional-not-yet-verified-live)
 8. [Prevention Mode](#prevention-mode)
 9. [Intelligence engine and predictive recovery](#intelligence-engine-and-predictive-recovery)
-10. [Testing](#testing)
-11. [Documentation index](#documentation-index)
+10. [Evidence database (teammate SQLite)](#evidence-database-teammate-sqlite)
+11. [Windows setup (PowerShell)](#windows-setup-powershell)
+12. [Testing](#testing)
+13. [Documentation index](#documentation-index)
 
 ## Quick start
 
@@ -70,6 +72,8 @@ Other frontend scripts: `npm run build` (typecheck + production build), `npm run
 | `frontend/src/prevention` | Self-contained Prevention Mode module |
 | `backend/app` | FastAPI backend: platform, agents pipeline, approvals, safety policy, MCP server, TrueFoundry coordinator |
 | `backend/intelligence` | Evidence-driven analysis engine and predictive recovery |
+| `backend/datasets` | Read-only adapter for the teammate's evidence database: mapping, validation, analysis, overlap-only predictive report, separate evaluation module |
+| `backend/data/teammate` | The teammate's original database (byte-identical, `MANIFEST.sha256`), generator and schema |
 | `backend/tests`, `backend/bench` | Backend tests; benchmarks (`RESULTS.md` is generated) |
 | `backend/live` | Live TrueFoundry check (`live_check.py`, skipped unless `TF_LIVE=1`) |
 | `docs/` | Deployment, TrueFoundry, intelligence, predictive recovery, Prevention Mode |
@@ -222,6 +226,65 @@ Architecture, the simulation model, the endpoint contract and Pydantic notes: [d
 - **Predictive Recovery Intelligence:** the Recovery page compares at least three strategies in best / expected / worst cases with NetworkX cascade and problem-transfer analysis.
   Simulated estimates only. [docs/PREDICTIVE_RECOVERY.md](docs/PREDICTIVE_RECOVERY.md)
 
+## Evidence database (teammate SQLite)
+
+A teammate's synthetic incident database is bundled in `backend/data/teammate/` and used **read-only, side by side** with the application database. It is never modified or merged;
+ground truth is reachable only from the separate evaluation module. Four additive endpoints: `GET /api/datasets/status`, `GET /api/datasets/incidents`,
+`POST /api/datasets/incidents/{id}/analyze`, `GET /api/datasets/incidents/{id}/predictive-compatibility`.
+
+* Predictive Recovery integration is **overlap-only**: it reports compatibility and blockers and does **not** run on dataset incidents (no recovery-action data; 5 of 6 catalogue services lack metrics).
+* Two dependency edges whose direction cannot be determined are **excluded, not guessed**, pending teammate confirmation.
+* Evaluation (`python -m datasets.evaluate`) covers 8 synthetic incidents and is **not** a statistically meaningful accuracy measure.
+
+Details, mapping, open questions and limitations: [docs/DATASET_INTEGRATION.md](docs/DATASET_INTEGRATION.md).
+
+## Windows setup (PowerShell)
+
+Prerequisites: Python 3.11+ (`py -3.11 --version`) and Node.js 20 or newer (`node -v`; the build here was verified on Node 22). Not yet executed on Windows by the authors; the commands use only cross-platform tooling.
+
+```powershell
+# 1. Extract the zip, then:
+cd .\opspilot
+
+# 2. Backend: virtual environment, dependencies, tests
+cd backend
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1          # if blocked: Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+python -m pip install -r requirements-dev.txt
+python -m pytest -q                      # expects: all tests pass
+
+# 3. Evaluate the evidence database (writes datasets\EVALUATION.md and evaluation.json)
+python -m datasets.evaluate
+
+# 4. Run the backend (leave this window open)
+uvicorn app.main:app_factory --factory --port 8000
+```
+
+In a **second** PowerShell window:
+
+```powershell
+cd .\opspilot\frontend
+Copy-Item .env.example .env.local        # VITE_API_BASE_URL=http://localhost:8000
+npm ci
+npm run build                            # production build
+npm run dev                              # http://localhost:5173
+```
+
+Try the evidence database (third window or the same one after the backend is up):
+
+```powershell
+Invoke-RestMethod http://localhost:8000/api/datasets/status
+Invoke-RestMethod http://localhost:8000/api/datasets/incidents
+Invoke-RestMethod -Method Post http://localhost:8000/api/datasets/incidents/INC-002/analyze | ConvertTo-Json -Depth 6
+Invoke-RestMethod http://localhost:8000/api/datasets/incidents/INC-001/predictive-compatibility | ConvertTo-Json -Depth 6
+```
+
+Optional: use another copy of the evidence database (never the application database):
+
+```powershell
+$env:OPSPILOT_DATASET_DB = "C:\data\teammate_incidents.db"
+```
+
 ## Testing
 
 ```bash
@@ -234,7 +297,8 @@ cd ..
 
 # backend
 cd backend && pip install -r requirements-dev.txt
-python -m pytest -q        # TrueFoundry tests run against a MOCK gateway
+python -m pytest -q        # TrueFoundry tests run against a MOCK gateway; tests/test_datasets.py covers the evidence database
+python -m datasets.evaluate        # evidence-database evaluation (synthetic, n=8)
 python -m bench.run --repeats 5    # benchmarks -> bench/RESULTS.md, results.json
 
 # end to end (backend on :8077; in `frontend/`: `VITE_API_BASE_URL=http://localhost:8077 npm run build`; `npx vite preview --port 4173`)
@@ -258,3 +322,4 @@ none of this measures production accuracy.
 | [docs/INTELLIGENCE_ENGINE.md](docs/INTELLIGENCE_ENGINE.md) | Evidence, hypotheses, abstention, counterfactuals |
 | [docs/PREDICTIVE_RECOVERY.md](docs/PREDICTIVE_RECOVERY.md) | Strategy comparison and cascade analysis |
 | [docs/PREVENTION_MODE.md](docs/PREVENTION_MODE.md) | Prevention Mode architecture and contract |
+| [docs/DATASET_INTEGRATION.md](docs/DATASET_INTEGRATION.md) | Teammate evidence database: architecture, mapping, validation, open questions, limitations |

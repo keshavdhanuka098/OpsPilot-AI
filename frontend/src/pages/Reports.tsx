@@ -46,7 +46,7 @@ function Body({ r }: { r: Report }) {
     <>
       {r.provenance && r.provenance.length > 0 && (
         <div className="panel mb-5 p-4" role="note">
-          <p className="font-mono text-[10.5px] uppercase tracking-label text-gold">Provenance</p>
+          <p className="app-section">Provenance</p>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-[12.5px] leading-relaxed text-mute">{r.provenance.map((x) => <li key={x}>{x}</li>)}</ul>
         </div>
       )}
@@ -124,7 +124,7 @@ function Body({ r }: { r: Report }) {
         <Panel title="Agent execution performance" bodyClassName="p-0">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[480px] text-left text-[13px]">
-              <thead className="font-mono text-[10px] uppercase tracking-label text-mute"><tr className="border-b border-line"><th className="px-5 py-3 font-normal">Agent</th><th className="px-3 text-right font-normal">Runs</th><th className="px-3 text-right font-normal">Avg time</th><th className="px-5 text-right font-normal">Failures</th></tr></thead>
+              <thead className="app-label"><tr className="border-b border-line"><th className="px-5 py-3 font-normal">Agent</th><th className="px-3 text-right font-normal">Runs</th><th className="px-3 text-right font-normal">Avg time</th><th className="px-5 text-right font-normal">Failures</th></tr></thead>
               <tbody>
                 {r.agentPerformance.map((a) => (
                   <tr key={a.agentId} className="border-b border-line/60 last:border-0"><td className="px-5 py-2.5 text-ivory">{a.name}</td><td className="px-3 text-right font-mono">{a.runs}</td><td className="px-3 text-right font-mono">{a.avgSec}s</td><td className={`px-5 text-right font-mono ${a.failures ? "text-warning" : "text-ivory"}`}>{a.failures}</td></tr>
@@ -170,8 +170,8 @@ export function Reports() {
             <Button key={l} size="sm" variant={preset === n ? "outline" : "ghost"} aria-pressed={preset === n} onClick={() => { setPreset(n); setRange({ from: daysAgo(n), to: daysAgo(0) }); }}>Last {l}</Button>
           ))}
         </div>
-        <label className="text-[11px] uppercase tracking-label text-mute">From<Input type="date" value={range.from} max={range.to} onChange={(e) => { setPreset("custom"); setRange({ ...range, from: e.target.value }); }} className="mt-1.5 w-[160px]" /></label>
-        <label className="text-[11px] uppercase tracking-label text-mute">To<Input type="date" value={range.to} min={range.from} max={daysAgo(0)} onChange={(e) => { setPreset("custom"); setRange({ ...range, to: e.target.value }); }} className="mt-1.5 w-[160px]" /></label>
+        <label className="app-label">From<Input type="date" value={range.from} max={range.to} onChange={(e) => { setPreset("custom"); setRange({ ...range, from: e.target.value }); }} className="mt-1.5 w-[160px]" /></label>
+        <label className="app-label">To<Input type="date" value={range.to} min={range.from} max={daysAgo(0)} onChange={(e) => { setPreset("custom"); setRange({ ...range, to: e.target.value }); }} className="mt-1.5 w-[160px]" /></label>
         {invalid && <p role="alert" className="text-[12.5px] text-critical">The start date must be before the end date.</p>}
       </div>
       {invalid ? null : (

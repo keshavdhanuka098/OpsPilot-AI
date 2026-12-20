@@ -1,0 +1,4 @@
+# SHA-256 of the teammate's ORIGINAL files, byte for byte (verified against the delivered opspilot.db). Paths are relative to this folder.
+a146aa2fb1d6f0b076ab566ba55749d6f0b5499fdea591f7fb5b1335c99e5f77  teammate_incidents.db
+40cf6975c92f1e2484da74036a8a0c1c996aeb2d89adcd4ddf44dc4d7fcd4150  source/create_db.py
+dda6994cb2bc1e591cc238658682bd9000474d7fcf27662e44b688a943571df0  source/schema.sql

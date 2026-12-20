@@ -37,6 +37,8 @@ export function describeApproval(a: Approval, now: number, execution?: Execution
     if (a.gatewayRequestId) facts.push({ label: "TrueFoundry request", value: a.gatewayRequestId });
     if (live && a.polls) facts.push({ label: "Gateway checks", value: `${a.polls} · last ${when(a.gatewayLastPolledAt)}` });
   }
+  facts.push({ label: "Requested", value: when(a.requestedAt) });
+  if (a.decidedAt) facts.push({ label: "Decided", value: when(a.decidedAt) });
   if (a.expiresAt) facts.push({ label: live ? "Expires in" : "Expiry", value: live ? `${Math.max(0, Math.round((a.expiresAt - now) / 1000))} s` : when(a.expiresAt) });
   const base = { facts, executionIsAutomatic: tf, localDecision: false, canCancel: live, escalated: false, waiting: live };
 

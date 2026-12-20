@@ -49,6 +49,13 @@
     html {
       scroll-behavior: auto;
     }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
@@ -74,7 +81,21 @@
   }
 
   .panel {
-    @apply rounded-lg border border-line bg-charcoal/80 shadow-card;
+    @apply rounded-lg border border-line bg-charcoal shadow-card;
+  }
+
+  /* Application typography scale (enterprise screens). The landing page keeps .display / .eyebrow. */
+  .app-title {
+    @apply font-display text-[clamp(24px,2.4vw,32px)] font-semibold leading-[1.15] tracking-[0.01em] text-ivory;
+  }
+  .app-label {
+    @apply text-[11.5px] font-medium tracking-[0.02em] text-mute;
+  }
+  .app-section {
+    @apply text-[13.5px] font-semibold tracking-[0.005em] text-ivory;
+  }
+  .app-num {
+    @apply font-mono tabular-nums;
   }
 
   .lead {
@@ -118,7 +139,8 @@
 .react-flow__controls-button svg { fill: currentColor; }
 .react-flow__minimap { border: 1px solid #292d32; border-radius: 8px; overflow: hidden; }
 .react-flow__node { cursor: pointer; }
-.rf-edge-flow { stroke-dasharray: 7 7; animation: rf-dash 0.9s linear infinite; }
+.react-flow__edge.selectable { cursor: default; }
+.rf-edge-flow { stroke-dasharray: 6 6; animation: rf-dash 1.1s linear infinite; }
 @keyframes rf-dash { to { stroke-dashoffset: -14; } }
 @media (prefers-reduced-motion: reduce) { .rf-edge-flow { animation: none; } }
 

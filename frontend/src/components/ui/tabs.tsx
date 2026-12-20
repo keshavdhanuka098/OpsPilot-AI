@@ -16,7 +16,7 @@ export const TabsTrigger = forwardRef<ElementRef<typeof T.Trigger>, ComponentPro
     <T.Trigger
       ref={ref}
       className={cn(
-        "relative -mb-px shrink-0 border-b-2 border-transparent px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-mute transition-colors hover:text-ivory data-[state=active]:border-gold data-[state=active]:text-gold",
+        "relative -mb-px shrink-0 border-b-2 border-transparent px-4 py-2.5 text-[13px] font-medium text-mute transition-colors hover:text-ivory data-[state=active]:border-gold data-[state=active]:text-ivory",
         className,
       )}
       {...p}

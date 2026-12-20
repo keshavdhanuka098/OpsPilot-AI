@@ -26,7 +26,7 @@ function Trace({ run, onClose }: { run: AgentRun | undefined; onClose: () => voi
       <SheetContent width="max-w-xl" aria-describedby={undefined}>
         {run && (
           <div className="flex h-full flex-col overflow-y-auto p-6">
-            <p className="eyebrow">Execution trace</p>
+            <p className="text-[12px] font-medium tracking-[0.02em] text-gold">Execution trace</p>
             <SheetTitle className="mt-3 pr-8">{run.name}</SheetTitle>
             <SheetDescription className="mt-1 text-[13px] text-mute">{run.role}</SheetDescription>
             <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -37,15 +37,15 @@ function Trace({ run, onClose }: { run: AgentRun | undefined; onClose: () => voi
               <KV label="Started">{run.startedAt ? fmtTime(run.startedAt) : "—"}</KV>
               <KV label="Completed">{run.completedAt ? fmtTime(run.completedAt) : "—"}</KV>
             </dl>
-            <h3 className="mt-6 font-mono text-[10.5px] uppercase tracking-label text-gold">Task</h3>
+            <h3 className="mt-6 app-section">Task</h3>
             <p className="mt-2 text-[13.5px] text-ivory">{run.task}</p>
-            <h3 className="mt-6 font-mono text-[10.5px] uppercase tracking-label text-gold">Input</h3>
+            <h3 className="mt-6 app-section">Input</h3>
             <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-words rounded-lg border border-line bg-deep p-3 font-mono text-[11.5px] text-ivory">{run.input}</pre>
-            <h3 className="mt-6 font-mono text-[10.5px] uppercase tracking-label text-gold">Output</h3>
+            <h3 className="mt-6 app-section">Output</h3>
             <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-words rounded-lg border border-line bg-deep p-3 font-mono text-[11.5px] text-ivory">{run.output}</pre>
             {run.errors.length > 0 && (
               <>
-                <h3 className="mt-6 font-mono text-[10.5px] uppercase tracking-label text-critical">Errors</h3>
+                <h3 className="mt-6 text-[12px] font-medium text-critical">Errors</h3>
                 <ul className="mt-2 space-y-2">
                   {run.errors.map((e, i) => (
                     <li key={i} className="rounded-lg border border-critical/30 bg-critical/5 p-3 text-[12.5px] text-ivory">
@@ -56,7 +56,7 @@ function Trace({ run, onClose }: { run: AgentRun | undefined; onClose: () => voi
                 </ul>
               </>
             )}
-            <h3 className="mt-6 font-mono text-[10.5px] uppercase tracking-label text-gold">Tools called ({run.toolsCalled.length})</h3>
+            <h3 className="mt-6 app-section">Tools called ({run.toolsCalled.length})</h3>
             {run.toolsCalled.length === 0 ? <p className="mt-2 text-[13px] text-mute">No tools called.</p> : (
               <ul className="mt-2 space-y-2">
                 {run.toolsCalled.map((t) => (
@@ -71,7 +71,7 @@ function Trace({ run, onClose }: { run: AgentRun | undefined; onClose: () => voi
                 ))}
               </ul>
             )}
-            <h3 className="mt-6 font-mono text-[10.5px] uppercase tracking-label text-gold">Timeline</h3>
+            <h3 className="mt-6 app-section">Timeline</h3>
             {events.length === 0 ? <p className="mt-2 text-[13px] text-mute">{run.status === "idle" || run.status === "queued" ? "Nothing has run yet." : "No events recorded."}</p> : (
               <ol className="mt-2">
                 {events.map((e, i) => (
@@ -95,7 +95,7 @@ function Body({ w }: { w: AgentWorkflow }) {
   const counts = runs.reduce<Record<string, number>>((a, r) => ((a[r.status] = (a[r.status] ?? 0) + 1), a), {});
   return (
     <>
-      <p className="mb-4 rounded-md border border-line bg-deep px-4 py-2.5 font-mono text-[10.5px] uppercase tracking-label text-mute">Engine: <span className="normal-case tracking-normal text-ivory">{w.engine}</span></p>
+      <p className="mb-4 rounded-md border border-line bg-deep px-4 py-2.5 app-label">Engine: <span className="normal-case tracking-normal text-ivory">{w.engine}</span></p>
       <ul className="mb-6 flex flex-wrap gap-2" aria-label="Status summary">
         {(Object.keys(AGENT_STATUS_META) as (keyof typeof AGENT_STATUS_META)[]).map((s) => (
           <li key={s}><Badge tone={AGENT_STATUS_META[s].tone}>{AGENT_STATUS_META[s].label} · {counts[s] ?? 0}</Badge></li>
@@ -126,15 +126,15 @@ function Body({ w }: { w: AgentWorkflow }) {
             </div>
             <p className="mt-2 line-clamp-2 min-h-[36px] text-[12.5px] leading-snug text-mute">{r.task}</p>
             <dl className="mt-4 grid grid-cols-2 gap-x-3 gap-y-3 border-t border-line/70 pt-4 font-mono text-[11px]">
-              <div><dt className="text-[9.5px] uppercase tracking-label text-mute">Started</dt><dd className="mt-1 text-ivory">{r.startedAt ? fmtTime(r.startedAt) : "—"}</dd></div>
-              <div><dt className="text-[9.5px] uppercase tracking-label text-mute">Completed</dt><dd className="mt-1 text-ivory">{r.completedAt ? fmtTime(r.completedAt) : "—"}</dd></div>
-              <div><dt className="text-[9.5px] uppercase tracking-label text-mute">Tools</dt><dd className="mt-1 flex items-center gap-1 text-ivory"><Wrench size={11} />{r.toolsCalled.length}</dd></div>
-              <div><dt className="text-[9.5px] uppercase tracking-label text-mute">Retries</dt><dd className={cn("mt-1 flex items-center gap-1", r.retryCount ? "text-warning" : "text-ivory")}><RotateCw size={11} />{r.retryCount}</dd></div>
+              <div><dt className="app-label">Started</dt><dd className="mt-1 text-ivory">{r.startedAt ? fmtTime(r.startedAt) : "—"}</dd></div>
+              <div><dt className="app-label">Completed</dt><dd className="mt-1 text-ivory">{r.completedAt ? fmtTime(r.completedAt) : "—"}</dd></div>
+              <div><dt className="app-label">Tools</dt><dd className="mt-1 flex items-center gap-1 text-ivory"><Wrench size={11} />{r.toolsCalled.length}</dd></div>
+              <div><dt className="app-label">Retries</dt><dd className={cn("mt-1 flex items-center gap-1", r.retryCount ? "text-warning" : "text-ivory")}><RotateCw size={11} />{r.retryCount}</dd></div>
             </dl>
             {r.errors.length > 0 && <p className="mt-3 flex items-start gap-2 text-[12px] leading-snug text-critical"><AlertTriangle size={13} className="mt-0.5 shrink-0" /><span className="line-clamp-2">{r.errors[r.errors.length - 1]!.message}</span></p>}
             <p className="mt-3 line-clamp-3 border-t border-line/70 pt-3 text-[12px] leading-snug text-mute"><span className="text-ivory">Output: </span>{r.output}</p>
-            {r.startedAt && r.completedAt && <p className="mt-2 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-label text-mute"><Clock size={10} />{fmtDuration(r.completedAt - r.startedAt)}</p>}
-            <span className="mt-4 font-mono text-[10.5px] uppercase tracking-label text-gold opacity-70 transition-opacity group-hover:opacity-100">Open execution trace →</span>
+            {r.startedAt && r.completedAt && <p className="mt-2 flex items-center gap-1.5 app-label"><Clock size={10} />{fmtDuration(r.completedAt - r.startedAt)}</p>}
+            <span className="mt-4 app-section opacity-70 transition-opacity group-hover:opacity-100">Open execution trace →</span>
           </button>
         ))}
       </div>

@@ -11,7 +11,8 @@ import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { Skeleton } from "../ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
-import { ConsequenceList, CustomerImpactChart, DIM_LABEL, LEVEL_TONE, RankingChart, RecoveryTimeline, SCENARIOS, SCENARIO_LABEL, StrategyFlags, TradeoffRadar, TrajectoryChart, colorOf } from "./views";
+import { StrategyComparison } from "./StrategyComparison";
+import { ConsequenceList, CustomerImpactChart, DIM_LABEL, LEVEL_TONE, RankingChart, RecoveryTimeline, SCENARIO_LABEL, StrategyFlags, TradeoffRadar, TrajectoryChart, colorOf } from "./views";
 
 const KEYS = ["effectiveness", "safety", "impact", "reversibility"] as const;
 const toPct = (w: PredWeights): PredWeights => Object.fromEntries(KEYS.map((k) => [k, Math.round(w[k] * 100)])) as PredWeights;
@@ -57,34 +58,27 @@ function Loaded({ data, graph, head, fetching, llm, setLlm, applied, apply, reru
       {...head}
       actions={<Button variant="outline" size="sm" onClick={rerun} disabled={fetching} aria-label="Re-run analysis"><RefreshCw size={13} className={cn(fetching && "animate-spin")} /> Re-run</Button>}
     >
-      <div role="note" className="flex items-start gap-2.5 rounded-md border border-warning/30 bg-warning/5 px-4 py-3 text-[12.5px] text-ivory">
+      <div role="note" className="flex items-start gap-2.5 rounded-md border border-line bg-elevated px-4 py-3 text-[12.5px] text-ivory">
         <Info size={15} className="mt-0.5 shrink-0 text-warning" />
         <p><strong className="font-semibold">Simulated estimates, not guaranteed outcomes.</strong> Figures come from a model calibrated on current telemetry with the assumptions listed under “Why”. Nothing has been executed.</p>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[11px] text-mute">
+      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11.5px] text-mute">
         <span>Engine {data.engineVersion}</span><span>Run {data.reproducibilityHash}</span>
         <span>{rec ? <>Recommended: <span className="text-gold">{rec.name}</span></> : <span className="text-warning">No strategy recommended</span>}</span>
         {data.ranking.sensitivity.stability != null && <span title={data.ranking.sensitivity.note}>Stable under {Math.round(data.ranking.sensitivity.stability * 100)}% of weight profiles</span>}
       </div>
 
+      <StrategyComparison data={data} scenario={scenario} onScenario={setScenario} selected={s.id} onSelect={setSel} />
+
       {/* ---------- controls ---------- */}
-      <div className="mt-5 grid gap-5 lg:grid-cols-[auto_1fr]">
-        <div>
-          <p className="font-mono text-[10px] uppercase tracking-label text-mute">Outcome case</p>
-          <div role="radiogroup" aria-label="Outcome case" className="mt-2 inline-flex overflow-hidden rounded-md border border-line">
-            {SCENARIOS.map((n) => (
-              <button key={n} type="button" role="radio" aria-checked={scenario === n} onClick={() => setScenario(n)} title={data.scenarioDefinitions[n]}
-                className={cn("px-3.5 py-2 text-[12.5px] transition-colors", scenario === n ? "bg-gold/15 text-gold" : "text-mute hover:text-ivory")}>{SCENARIO_LABEL[n]}</button>
-            ))}
-          </div>
-          <label className="mt-4 flex items-center gap-2 text-[12px] text-mute">
-            <input type="checkbox" checked={llm} onChange={(e) => setLlm(e.target.checked)} className="accent-[#C9A96E]" />
-            Add LLM commentary <span className="text-[11px]">(optional, never affects numbers)</span>
-          </label>
-        </div>
+      <div className="mt-6 grid gap-5 border-t border-line pt-5">
+        <label className="flex items-center gap-2 text-[12px] text-mute">
+          <input type="checkbox" checked={llm} onChange={(e) => setLlm(e.target.checked)} className="accent-[#C9A96E]" />
+          Add LLM commentary <span className="text-[11px]">(optional, never affects numbers)</span>
+        </label>
         <fieldset className="min-w-0">
-          <legend className="font-mono text-[10px] uppercase tracking-label text-mute">Ranking weights</legend>
+          <legend className="app-section">Ranking weights</legend>
           <div className="mt-2 grid gap-x-6 gap-y-2 sm:grid-cols-2">
             {KEYS.map((k) => (
               <label key={k} className="flex items-center gap-3 text-[12.5px] text-ivory">
@@ -126,12 +120,12 @@ function Loaded({ data, graph, head, fetching, llm, setLlm, applied, apply, reru
         <TabsContent value="tradeoffs"><TradeoffRadar data={data} /></TabsContent>
 
         <TabsContent value="outcomes">
-          <h3 className="font-mono text-[10.5px] uppercase tracking-label text-gold">Recovery time</h3>
+          <h3 className="app-section">Recovery time</h3>
           <div className="mt-3 pb-4"><RecoveryTimeline data={data} scenario={scenario} /></div>
-          <h3 className="mt-6 font-mono text-[10.5px] uppercase tracking-label text-gold">Customer impact · {SCENARIO_LABEL[scenario].toLowerCase()}</h3>
+          <h3 className="mt-6 app-section">Customer impact · {SCENARIO_LABEL[scenario].toLowerCase()}</h3>
           <p className="mb-2 mt-1 text-[11.5px] text-mute">Predicted share of requests failed or rejected on {data.dependencyAnalysis.customerFacing.join(", ")} (average over the next {data.horizonMin} min). Request volumes are unknown, so customer counts are not estimated.</p>
           <CustomerImpactChart data={data} scenario={scenario} />
-          <h3 className="mt-6 font-mono text-[10.5px] uppercase tracking-label text-gold">Error-rate trajectory · {s.name}</h3>
+          <h3 className="mt-6 app-section">Error-rate trajectory · {s.name}</h3>
           <TrajectoryChart strategy={s} data={data} />
           <div className="mt-4 grid gap-5 md:grid-cols-4">
             <KV label="Recovery">{res.recovers ? `${res.recoveryMin} min` : res.beyondHorizon ? `${res.estimatedMin} min, beyond the ${data.horizonMin} min horizon` : "Not predicted to fully recover"}</KV>
@@ -155,7 +149,7 @@ function Loaded({ data, graph, head, fetching, llm, setLlm, applied, apply, reru
 
           <div className="mt-6 grid gap-5 md:grid-cols-2">
             <div className="rounded-md border border-line p-4">
-              <h4 className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-label text-gold">Cascading failure <Badge tone={LEVEL_TONE[s.cascade.level]}>{s.cascade.level} · {s.cascade.score}</Badge></h4>
+              <h4 className="flex items-center gap-2 app-section">Cascading failure <Badge tone={LEVEL_TONE[s.cascade.level]}>{s.cascade.level} · {s.cascade.score}</Badge></h4>
               {s.cascade.actionInduced.length === 0 && s.cascade.worstCaseHarm.length === 0 ? <p className="mt-2 text-[12.5px] text-mute">This action is not predicted to push extra stress onto other services.</p> : (
                 <ul className="mt-2 space-y-1.5 text-[12.5px] text-ivory">
                   {s.cascade.actionInduced.map((c) => <li key={`a-${c.service}`}>While it runs: <strong>{c.name}</strong> {c.stressBefore.toFixed(2)} → {c.stressPeak.toFixed(2)} via <span className="font-mono text-[11.5px] text-mute">{c.path.join(" → ")}</span></li>)}
@@ -165,7 +159,7 @@ function Loaded({ data, graph, head, fetching, llm, setLlm, applied, apply, reru
               <p className="mt-2 text-[11px] text-mute">{s.cascade.unit}.</p>
             </div>
             <div className="rounded-md border border-line p-4">
-              <h4 className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-label text-gold"><ArrowRightLeft size={12} /> Problem transfer <Badge tone={s.transfer.detected ? LEVEL_TONE[s.transfer.level] : "success"}>{s.transfer.detected ? `detected · ${s.transfer.severity}` : "none detected"}</Badge></h4>
+              <h4 className="flex items-center gap-2 app-section"><ArrowRightLeft size={12} /> Problem transfer <Badge tone={s.transfer.detected ? LEVEL_TONE[s.transfer.level] : "success"}>{s.transfer.detected ? `detected · ${s.transfer.severity}` : "none detected"}</Badge></h4>
               {s.transfer.items.length === 0 ? <p className="mt-2 text-[12.5px] text-mute">The problem is removed rather than moved elsewhere.</p> : (
                 <ul className="mt-2 space-y-1.5 text-[12.5px] text-ivory">
                   {s.transfer.items.map((i, n) => <li key={n} className="flex gap-2"><span className="flex-1">{i.text}</span><Badge tone={i.modelled ? "gold" : "neutral"} title={i.modelled ? "Calculated from the dependency graph" : "Outside the dependency model; flagged from the catalogue, not quantified"}>{i.modelled ? "modelled" : "not modelled"}</Badge></li>)}
@@ -174,10 +168,10 @@ function Loaded({ data, graph, head, fetching, llm, setLlm, applied, apply, reru
             </div>
           </div>
 
-          <h3 className="mt-7 font-mono text-[10.5px] uppercase tracking-label text-gold">Dependency exposure from the root cause</h3>
+          <h3 className="mt-7 app-section">Dependency exposure from the root cause</h3>
           <div className="mt-2 overflow-x-auto">
             <table className="w-full min-w-[560px] text-left text-[12.5px]">
-              <thead className="font-mono text-[10px] uppercase tracking-label text-mute"><tr className="border-b border-line"><th className="py-2 pr-3 font-normal">Service</th><th className="px-3 font-normal">Hops</th><th className="px-3 font-normal">Path</th><th className="px-3 font-normal">Transmission</th><th className="pl-3 font-normal">State now</th></tr></thead>
+              <thead className="app-label"><tr className="border-b border-line"><th className="py-2 pr-3 font-normal">Service</th><th className="px-3 font-normal">Hops</th><th className="px-3 font-normal">Path</th><th className="px-3 font-normal">Transmission</th><th className="pl-3 font-normal">State now</th></tr></thead>
               <tbody>
                 {data.dependencyAnalysis.cascadeChains.map((c) => (
                   <tr key={c.service} className="border-b border-line/60 last:border-0">
@@ -193,7 +187,7 @@ function Loaded({ data, graph, head, fetching, llm, setLlm, applied, apply, reru
 
         <TabsContent value="why">
           <div className="rounded-md border border-gold/30 bg-gold/5 p-4">
-            <h3 className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-label text-gold"><ShieldCheck size={13} /> {rec ? "Why the recommendation is safer than the alternatives" : "Why nothing is recommended"}</h3>
+            <h3 className="flex items-center gap-2 app-section"><ShieldCheck size={13} /> {rec ? "Why the recommendation is safer than the alternatives" : "Why nothing is recommended"}</h3>
             <p className="mt-2 text-[13.5px] leading-relaxed text-ivory">{data.ranking.explanation}</p>
           </div>
           {data.ranking.comparisons.length > 0 && (
@@ -206,12 +200,12 @@ function Loaded({ data, graph, head, fetching, llm, setLlm, applied, apply, reru
               ))}
             </ul>
           )}
-          <h3 className="mt-6 font-mono text-[10.5px] uppercase tracking-label text-gold">Ranking sensitivity</h3>
+          <h3 className="mt-6 app-section">Ranking sensitivity</h3>
           <ul className="mt-2 flex flex-wrap gap-2 text-[12px]">
             {data.ranking.sensitivity.profiles.map((x) => <li key={x.profile}><Badge tone={x.topChoice === data.ranking.recommended ? "success" : "warning"}>{x.profile.replace(/_/g, " ")}: {data.strategies.find((y) => y.id === x.topChoice)?.name.slice(0, 28) ?? "none eligible"}</Badge></li>)}
           </ul>
 
-          <h3 className="mt-6 font-mono text-[10.5px] uppercase tracking-label text-gold">LLM commentary (separate from the calculations)</h3>
+          <h3 className="mt-6 app-section">LLM commentary (separate from the calculations)</h3>
           {data.llm.status === "not_requested" ? <p className="mt-2 text-[12.5px] text-mute">Off. {data.llm.role}</p> : data.llm.narrative ? (
             <div className="mt-2 rounded-md border border-line p-3.5 text-[13px] text-ivory">
               <Badge tone="info">Language model{data.llm.model ? ` · ${data.llm.model}` : ""}</Badge>
@@ -223,7 +217,7 @@ function Loaded({ data, graph, head, fetching, llm, setLlm, applied, apply, reru
           ) : <p className="mt-2 text-[12.5px] text-warning">No commentary was produced (status: {data.llm.status}). The analysis above is unaffected.</p>}
 
           <details className="mt-6 rounded-md border border-line p-3.5">
-            <summary className="cursor-pointer font-mono text-[10.5px] uppercase tracking-label text-gold">Assumptions and limits ({data.assumptions.length})</summary>
+            <summary className="cursor-pointer app-section">Assumptions and limits ({data.assumptions.length})</summary>
             <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[12.5px] text-mute">{data.assumptions.map((a) => <li key={a}>{a}</li>)}</ul>
             <dl className="mt-3 grid gap-1.5 text-[12px] text-mute">{KEYS.map((k) => <div key={k}><dt className="inline font-semibold text-ivory">{DIM_LABEL[k]}: </dt><dd className="inline">{data.ranking.dimensions[k]}</dd></div>)}</dl>
           </details>

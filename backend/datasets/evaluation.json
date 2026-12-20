@@ -1,0 +1,208 @@
+{
+ "disclaimer": "8 fixed synthetic incidents from one author, one run each. This is a behavioural check of the integration, NOT a statistically meaningful measure of accuracy, and must not be quoted as one.",
+ "source": {
+  "file": "teammate_incidents.db",
+  "sha256": "a146aa2fb1d6f0b076ab566ba55749d6f0b5499fdea591f7fb5b1335c99e5f77"
+ },
+ "truthValidation": [
+  {
+   "severity": "info",
+   "code": "TRUTH_ROOT_NOT_A_SERVICE",
+   "incident": "INC-006",
+   "message": "root_cause_service 'unknown' is not in services (accepted: an abstain case)."
+  }
+ ],
+ "rows": [
+  {
+   "incident": "INC-001",
+   "expectedOutcome": "act",
+   "expectedBand": "HIGH",
+   "engineAction": "abstain",
+   "engineConfidence": 0.01,
+   "leader": {
+    "subject": "card_network",
+    "mechanism": "dependency_degraded"
+   },
+   "truth": {
+    "rootService": "sync_job",
+    "rootType": "resource_saturation_batch_job",
+    "secondary": null
+   },
+   "primary": {
+    "subjectMatch": false,
+    "mechanismMatch": false
+   },
+   "secondary": null,
+   "decision": "conservative_abstain"
+  },
+  {
+   "incident": "INC-002",
+   "expectedOutcome": "act",
+   "expectedBand": "HIGH",
+   "engineAction": "abstain",
+   "engineConfidence": 0.01,
+   "leader": {
+    "subject": "card_network",
+    "mechanism": "dependency_degraded"
+   },
+   "truth": {
+    "rootService": "order_svc",
+    "rootType": "bad_deployment",
+    "secondary": null
+   },
+   "primary": {
+    "subjectMatch": false,
+    "mechanismMatch": false
+   },
+   "secondary": null,
+   "decision": "conservative_abstain"
+  },
+  {
+   "incident": "INC-003",
+   "expectedOutcome": "act",
+   "expectedBand": "HIGH",
+   "engineAction": "abstain",
+   "engineConfidence": 0.01,
+   "leader": {
+    "subject": "card_network",
+    "mechanism": "dependency_degraded"
+   },
+   "truth": {
+    "rootService": "order_svc",
+    "rootType": "config_change",
+    "secondary": null
+   },
+   "primary": {
+    "subjectMatch": false,
+    "mechanismMatch": false
+   },
+   "secondary": null,
+   "decision": "conservative_abstain"
+  },
+  {
+   "incident": "INC-004",
+   "expectedOutcome": "act",
+   "expectedBand": "HIGH",
+   "engineAction": "abstain",
+   "engineConfidence": 0.83,
+   "leader": {
+    "subject": "card_network",
+    "mechanism": "dependency_degraded"
+   },
+   "truth": {
+    "rootService": "card_network",
+    "rootType": "external_dependency_failure",
+    "secondary": null
+   },
+   "primary": {
+    "subjectMatch": true,
+    "mechanismMatch": true
+   },
+   "secondary": null,
+   "decision": "conservative_abstain"
+  },
+  {
+   "incident": "INC-005",
+   "expectedOutcome": "act",
+   "expectedBand": "HIGH",
+   "engineAction": "abstain",
+   "engineConfidence": 0.68,
+   "leader": {
+    "subject": "redis_cache",
+    "mechanism": "resource_saturation"
+   },
+   "truth": {
+    "rootService": "redis_cache",
+    "rootType": "resource_saturation",
+    "secondary": "message_queue"
+   },
+   "primary": {
+    "subjectMatch": true,
+    "mechanismMatch": true
+   },
+   "secondary": {
+    "considered": false,
+    "isLeader": false
+   },
+   "decision": "conservative_abstain"
+  },
+  {
+   "incident": "INC-006",
+   "expectedOutcome": "abstain",
+   "expectedBand": "LOW",
+   "engineAction": "abstain",
+   "engineConfidence": 0.55,
+   "leader": {
+    "subject": "payment_gw",
+    "mechanism": "bad_deploy"
+   },
+   "truth": {
+    "rootService": "unknown",
+    "rootType": "ambiguous_evidence",
+    "secondary": null
+   },
+   "primary": null,
+   "secondary": null,
+   "decision": "correct_abstain"
+  },
+  {
+   "incident": "INC-007",
+   "expectedOutcome": "act",
+   "expectedBand": "MEDIUM",
+   "engineAction": "abstain",
+   "engineConfidence": 0.01,
+   "leader": {
+    "subject": "card_network",
+    "mechanism": "dependency_degraded"
+   },
+   "truth": {
+    "rootService": "sync_job",
+    "rootType": "resource_saturation_batch_job",
+    "secondary": null
+   },
+   "primary": {
+    "subjectMatch": false,
+    "mechanismMatch": false
+   },
+   "secondary": null,
+   "decision": "conservative_abstain"
+  },
+  {
+   "incident": "INC-008",
+   "expectedOutcome": "no_action",
+   "expectedBand": "HIGH",
+   "engineAction": "abstain",
+   "engineConfidence": 0.2,
+   "leader": {
+    "subject": "redis_cache",
+    "mechanism": "bad_deploy"
+   },
+   "truth": {
+    "rootService": "redis_cache",
+    "rootType": "planned_maintenance_transient",
+    "secondary": null
+   },
+   "primary": null,
+   "secondary": null,
+   "decision": "valid_no_action_abstain"
+  }
+ ],
+ "summary": {
+  "incidents": 8,
+  "correctProceed": 0,
+  "wrongProceed": 0,
+  "conservativeAbstain": 6,
+  "correctAbstain": 1,
+  "validNoActionAbstain": 1,
+  "primarySubjectMatchOnActIncidents": "2/6",
+  "primaryMechanismMatchOnActIncidents": "2/6",
+  "secondaryConsidered": [
+   {
+    "incident": "INC-005",
+    "considered": false,
+    "isLeader": false
+   }
+  ],
+  "disclaimer": "8 fixed synthetic incidents from one author, one run each. This is a behavioural check of the integration, NOT a statistically meaningful measure of accuracy, and must not be quoted as one."
+ }
+}

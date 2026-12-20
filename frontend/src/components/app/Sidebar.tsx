@@ -31,11 +31,11 @@ export function NavList({ collapsed, onNavigate }: { collapsed: boolean; onNavig
                 {isActive && (
                   <motion.span
                     layoutId={collapsed ? "nav-active-c" : "nav-active"}
-                    className="absolute inset-y-2 left-0 w-[3px] rounded-r bg-gradient-to-b from-gold-pale to-gold-muted shadow-[0_0_12px_rgba(201,169,110,0.6)]"
+                    className="absolute inset-y-2 left-0 w-[3px] rounded-r bg-gold"
                     transition={{ duration: 0.4, ease }}
                   />
                 )}
-                <Icon size={18} strokeWidth={1.6} className="shrink-0 transition-transform duration-300 group-hover:scale-110" />
+                <Icon size={18} strokeWidth={1.6} className="shrink-0 " />
                 {!collapsed && <span className="truncate">{item.label}</span>}
                 {!collapsed && i === 0 && null}
               </>
@@ -73,7 +73,7 @@ function SourceCard({ collapsed }: { collapsed: boolean }) {
   }
   return (
     <Link to="/settings" className="mx-3 block rounded-md border border-line bg-deep p-3 transition-colors hover:border-gold/40">
-      <p className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-label text-ivory">
+      <p className="flex items-center gap-2 text-[12px] font-medium text-ivory">
         <span className={cn("h-2 w-2 rounded-full", meta.dot)} /> {meta.title}
       </p>
       <p className="mt-1.5 text-[11.5px] leading-snug text-mute">{meta.body}</p>
@@ -107,7 +107,7 @@ export function Sidebar() {
               onClick={toggle}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               aria-expanded={!collapsed}
-              className="flex h-9 items-center gap-2 rounded-md px-3 font-mono text-[10.5px] uppercase tracking-label text-mute transition-colors hover:bg-ivory/5 hover:text-ivory"
+              className="flex h-9 items-center gap-2 rounded-md px-3 text-[12px] font-medium text-mute transition-colors hover:bg-ivory/5 hover:text-ivory"
             >
               {collapsed ? <ChevronsRight size={16} /> : <ChevronsLeft size={16} />}
               {!collapsed && "Collapse"}

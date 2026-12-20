@@ -22,8 +22,8 @@ type TipProps = {
 export function DarkTooltip({ active, payload, label, unit, format }: TipProps) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-md border border-gold/30 bg-charcoal px-3 py-2 font-mono text-[11px] shadow-card">
-      {label != null && <p className="mb-1 text-mute">{label}</p>}
+    <div className="rounded-md border border-line bg-elevated px-3 py-2 text-[12px] shadow-card">
+      {label != null && <p className="mb-1 font-mono text-[11px] text-mute">{label}</p>}
       {payload.map((p) => (
         <p key={String(p.dataKey ?? p.name)} className="flex items-center gap-2 text-ivory">
           <span className="h-2 w-2 rounded-full" style={{ background: p.color }} />
@@ -36,7 +36,7 @@ export function DarkTooltip({ active, payload, label, unit, format }: TipProps) 
 
 export function Legend({ items }: { items: [string, string][] }) {
   return (
-    <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 font-mono text-[10.5px] uppercase tracking-label text-mute">
+    <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[12px] text-mute">
       {items.map(([l, c]) => <li key={l} className="flex items-center gap-2"><span className="h-2 w-2 rounded-full" style={{ background: c }} />{l}</li>)}
     </ul>
   );

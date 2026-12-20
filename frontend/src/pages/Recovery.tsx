@@ -4,7 +4,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { CartesianGrid, Legend as RLegend, Line, LineChart, PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, ResponsiveContainer, Tooltip as RTooltip, XAxis, YAxis } from "recharts";
 import { IncidentSwitcherBar } from "../components/app/IncidentSwitcher";
 import { SimulateIncidentButton } from "../components/app/SimulateIncident";
-import { ConfidenceBar, EmptyState, KV, Panel, QueryBoundary, StateBadge } from "../components/app/common";
+import { ConfidenceBar, EmptyState, KV, PageHeader, Panel, QueryBoundary, StateBadge } from "../components/app/common";
+import { RecoveryWorkflow } from "../components/app/RecoveryWorkflow";
 import { AXIS, COLORS, DarkTooltip, GRID } from "../components/charts/theme";
 import { FlowGraph } from "../components/graph/FlowGraph";
 import { PredictiveRecovery } from "../components/predictive/PredictiveRecovery";
@@ -143,7 +144,7 @@ function Comparison({ strategies, sims }: { strategies: RecoveryStrategy[]; sims
         <TabsContent value="table">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-[13px]">
-              <thead className="font-mono text-[10px] uppercase tracking-label text-mute">
+              <thead className="app-label">
                 <tr className="border-b border-line"><th className="py-3 pr-3 font-normal">Strategy</th><th className="px-3 font-normal">Blast left</th><th className="px-3 font-normal">Business</th><th className="px-3 font-normal">Risk</th><th className="px-3 font-normal">Time</th><th className="px-3 font-normal">Rollback</th><th className="pl-3 font-normal">Sim. confidence</th></tr>
               </thead>
               <tbody>
@@ -176,7 +177,7 @@ function SimulationSheet({ sim, strategy, onClose }: { sim?: SimulationResult; s
       <SheetContent width="max-w-xl" aria-describedby={undefined}>
         {sim && strategy && (
           <div className="flex h-full flex-col overflow-y-auto p-6">
-            <p className="eyebrow">Simulation details</p>
+            <p className="text-[12px] font-medium text-gold">Simulation details</p>
             <SheetTitle className="mt-3 pr-8">{strategy.name}</SheetTitle>
             <SheetDescription className="mt-1 text-[13px] text-mute">Run {sim.id}. A prediction only: nothing was changed.</SheetDescription>
             <dl className="mt-5 grid grid-cols-3 gap-4 rounded-lg border border-line bg-deep p-4">
@@ -184,7 +185,7 @@ function SimulationSheet({ sim, strategy, onClose }: { sim?: SimulationResult; s
               <KV label="Recovery">{sim.predictedRecoveryMin} min</KV>
               <KV label="Residual blast">{sim.residualBlastPct}%</KV>
             </dl>
-            <h3 className="mt-6 font-mono text-[10.5px] uppercase tracking-label text-gold">Predicted Checkout error rate</h3>
+            <h3 className="mt-6 app-section">Predicted Checkout error rate</h3>
             <div className="mt-3 h-[180px]" role="img" aria-label="Predicted error rate over 30 minutes">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={sim.trajectory.map((p) => ({ t: `${p.minute}m`, v: p.errorRate }))} margin={{ top: 4, right: 8, left: -18, bottom: 0 }}>
@@ -196,11 +197,11 @@ function SimulationSheet({ sim, strategy, onClose }: { sim?: SimulationResult; s
             </div>
             {[["What the model did", sim.details], ["Risks", sim.risks], ["Assumptions", sim.assumptions]].map(([t, items]) => (
               <div key={t as string} className="mt-6">
-                <h3 className="font-mono text-[10.5px] uppercase tracking-label text-gold">{t as string}</h3>
+                <h3 className="app-section">{t as string}</h3>
                 <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[13px] leading-relaxed text-ivory">{(items as string[]).map((x) => <li key={x}>{x}</li>)}</ul>
               </div>
             ))}
-            <h3 className="mt-6 font-mono text-[10.5px] uppercase tracking-label text-gold">Predicted service states</h3>
+            <h3 className="mt-6 app-section">Predicted service states</h3>
             <ul className="mt-2 space-y-2">
               {ALL.map((id) => <li key={id} className="flex items-center justify-between rounded-md border border-line px-3 py-2 text-[13px] text-ivory">{id}<StateBadge state={sim.afterStates[id]} /></li>)}
             </ul>
@@ -240,7 +241,14 @@ function ExecutionModal({
           {check(strategy.rollbackAvailable, strategy.rollbackAvailable ? `Rollback: ${strategy.rollbackNote}` : `No rollback: ${strategy.rollbackNote}`, true)}
           {check(strategy.safety.status !== "blocked", "Passes safety policy")}
         </ul>
-        <ol className="mt-4 list-decimal space-y-1 pl-5 text-[13px] text-mute">{strategy.steps.map((s) => <li key={s}>{s}</li>)}</ol>
+        <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 rounded-lg border border-line p-4 sm:grid-cols-4">
+          <KV label="Predicted recovery"><span className="app-num text-[13px]">{strategy.estRecoveryMin} min</span></KV>
+          <KV label="Blast radius left"><span className="app-num text-[13px]">{strategy.remainingBlastPct}%</span></KV>
+          <KV label="Operational risk"><span className="text-[13px] capitalize">{strategy.operationalRisk.level}</span></KV>
+          <KV label="Business impact"><span className="text-[13px] capitalize">{strategy.businessImpact.level}</span></KV>
+        </dl>
+        <p className="app-section mt-4">Steps that will run</p>
+        <ol className="mt-2 list-decimal space-y-1 pl-5 text-[13px] text-mute">{strategy.steps.map((s) => <li key={s}>{s}</li>)}</ol>
         <label className="mt-5 block text-[12.5px] text-mute">
           Type <span className="font-mono text-gold">EXECUTE</span> to confirm
           <Input value={typed} onChange={(e) => setTyped(e.target.value)} className="mt-2" autoComplete="off" disabled={!approved || !simulated} aria-label="Type EXECUTE to confirm" />
@@ -282,7 +290,7 @@ function ExecutionPanel({ execution: e, name, now, progress, onGraph }: { execut
   return (
     <div className={cn("mb-5 rounded-lg border p-5", border)} role="status" aria-live="polite">
       <div className="flex flex-wrap items-center gap-2">
-        <p className="font-mono text-[10.5px] uppercase tracking-label text-gold">{meta.label}</p>
+        <p className="app-section">{meta.label}</p>
         <Badge tone="neutral">Simulated · no real infrastructure changed</Badge>
       </div>
       <p className="mt-1 text-[15px] text-ivory">{name} · {e.completedAt ? `took ${fmtDuration(e.completedAt - e.startedAt)}` : `started ${fmtDuration(now - e.startedAt)} ago`}{e.executedBy ? ` · executed by ${e.executedBy}` : ""}</p>
@@ -310,7 +318,7 @@ function ExecutionPanel({ execution: e, name, now, progress, onGraph }: { execut
       )}
       {v && (
         <div className="mt-4 rounded-md border border-line bg-deep p-3">
-          <p className="font-mono text-[10.5px] uppercase tracking-label text-gold">Verification · {v.passed ? "passed" : "not passed"}</p>
+          <p className="app-section">Verification · {v.passed ? "passed" : "not passed"}</p>
           <p className="mt-1 text-[13px] text-ivory">{v.summary}</p>
           <p className="mt-1 text-[11.5px] text-mute">Measured from: {v.source}. Residual impact {v.residualImpactPct}% (predicted {v.predictedResidualPct}%).</p>
         </div>
@@ -385,7 +393,7 @@ function Body({ d }: { d: IncidentDetail }) {
   if (strategies.length === 0) {
     return (
       <div className="panel p-8" aria-busy="true">
-        <p className="eyebrow">Recovery Strategist</p>
+        <p className="text-[12px] font-medium text-gold">Recovery Strategist</p>
         <p className="mt-3 text-[15px] text-ivory">Strategies are being prepared. The agents are still investigating {incident.id}.</p>
         <Skeleton className="mt-6 h-40" />
       </div>
@@ -404,9 +412,9 @@ function Body({ d }: { d: IncidentDetail }) {
       {execution && <ExecutionPanel execution={execution} name={executed?.name ?? execution.strategyId} now={now} progress={progress} onGraph={() => nav("/dependencies")} />}
 
       {d.recommendationRationale && (
-        <div className="panel mb-5 p-4" role="note">
-          <p className="font-mono text-[10.5px] uppercase tracking-label text-gold">Why this recommendation</p>
-          <p className="mt-2 text-[13.5px] leading-relaxed text-ivory">{d.recommendationRationale}</p>
+        <div className="panel mb-5 border-l-[3px] border-l-gold p-4" role="note">
+          <p className="app-section">Why this recommendation</p>
+          <p className="mt-1.5 max-w-[80ch] text-[13.5px] leading-relaxed text-ivory/90">{d.recommendationRationale}</p>
         </div>
       )}
 
@@ -414,33 +422,37 @@ function Body({ d }: { d: IncidentDetail }) {
         {strategies.map((s, i) => <StrategyCard key={s.id} s={s} index={i} selected={s.id === sel} sim={simulations.find((x) => x.strategyId === s.id)} onSelect={() => setSel(s.id)} />)}
       </div>
 
-      <div className="panel mt-5 flex flex-wrap items-center gap-3 p-4" role="toolbar" aria-label="Simulation actions">
-        <Button variant="gold" disabled={!strategy || run.isPending || !!execution} onClick={() => strategy && runSims([strategy.id], "run")}>
-          {busy === "run" ? <Loader2 size={14} className="animate-spin" /> : <Play size={14} />} Run simulation
-        </Button>
-        <Button variant="outline" disabled={run.isPending || !!execution} onClick={() => runSims(strategies.map((s) => s.id), "compare")}>
-          {busy === "compare" ? <Loader2 size={14} className="animate-spin" /> : <GitCompare size={14} />} Compare strategies
-        </Button>
-        <Tooltip content={sim ? "Open the full simulation report" : "Run a simulation for the selected strategy first"}>
-          <span><Button variant="outline" disabled={!sim} onClick={() => setDetailOpen(true)}><Eye size={14} /> View simulation details</Button></span>
-        </Tooltip>
-        <Tooltip content={blocked ? "Blocked by safety policy" : approval ? `Approval ${approval.status}` : "Ask a human to approve this strategy"}>
-          <span>
-            <Button variant="outline" disabled={!strategy || blocked || !!approval || approve.isPending || !!execution} onClick={() => strategy && approve.mutate({ incidentId: incident.id, strategyId: strategy.id, decision: "request" })}>
-              <UserCheck size={14} /> Request human approval
-            </Button>
-          </span>
-        </Tooltip>
-        <Tooltip content={tfApproval ? "Execution starts automatically, from the backend, only after TrueFoundry approval. It cannot be triggered from this screen." : !sim ? "Simulate first" : approval?.status !== "approved" ? "Needs an approved backend approval" : "Open execution confirmation"}>
-          <span className="ml-auto">
-            <Button variant="danger" disabled={tfApproval || !strategy || blocked || !sim || approval?.status !== "approved" || !!execution} onClick={() => setExecOpen(true)}>
-              <Zap size={14} /> Execute…
-            </Button>
-          </span>
-        </Tooltip>
-      </div>
+      <Panel className="mt-5" title="Recovery workflow" subtitle={strategy ? `Selected: ${strategy.name}` : "Select a strategy"}>
+        {strategy && <RecoveryWorkflow strategy={strategy} simulated={!!sim} approval={shown} execution={execution} />}
+        <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-line pt-4" role="toolbar" aria-label="Simulation actions">
+          <Button variant="gold" disabled={!strategy || run.isPending || !!execution} onClick={() => strategy && runSims([strategy.id], "run")}>
+            {busy === "run" ? <Loader2 size={14} className="animate-spin" /> : <Play size={14} />} Run simulation
+          </Button>
+          <Button variant="outline" disabled={run.isPending || !!execution} onClick={() => runSims(strategies.map((s) => s.id), "compare")}>
+            {busy === "compare" ? <Loader2 size={14} className="animate-spin" /> : <GitCompare size={14} />} Compare strategies
+          </Button>
+          <Tooltip content={sim ? "Open the full simulation report" : "Run a simulation for the selected strategy first"}>
+            <span><Button variant="outline" disabled={!sim} onClick={() => setDetailOpen(true)}><Eye size={14} /> View simulation details</Button></span>
+          </Tooltip>
+          <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-line md:block" />
+          <Tooltip content={blocked ? "Blocked by safety policy" : approval ? `Approval ${approval.status}` : "Ask a human to approve this strategy"}>
+            <span>
+              <Button variant="outline" disabled={!strategy || blocked || !!approval || approve.isPending || !!execution} onClick={() => strategy && approve.mutate({ incidentId: incident.id, strategyId: strategy.id, decision: "request" })}>
+                <UserCheck size={14} /> Request human approval
+              </Button>
+            </span>
+          </Tooltip>
+          <Tooltip content={tfApproval ? "Execution starts automatically, from the backend, only after TrueFoundry approval. It cannot be triggered from this screen." : !sim ? "Simulate first" : approval?.status !== "approved" ? "Needs an approved backend approval" : "Open execution confirmation"}>
+            <span className="md:ml-auto">
+              <Button variant="danger" disabled={tfApproval || !strategy || blocked || !sim || approval?.status !== "approved" || !!execution} onClick={() => setExecOpen(true)}>
+                <Zap size={14} /> Execute…
+              </Button>
+            </span>
+          </Tooltip>
+        </div>
+      </Panel>
 
-      {shown && <ApprovalPanel approval={shown} now={now} execution={execution} busy={approve.isPending}
+      {shown && <ApprovalPanel approval={shown} now={now} execution={execution} busy={approve.isPending} strategy={strategy} simulated={!!sim}
         onDecide={(decision) => approve.mutate({ approvalId: shown.id, decision })} onCancel={() => approve.mutate({ approvalId: shown.id, decision: "cancel" })} />}
 
       <div className="mt-5 grid gap-5 xl:grid-cols-2">
@@ -464,7 +476,7 @@ function Body({ d }: { d: IncidentDetail }) {
             <KV label="Operational risk">{strategy.operationalRisk.note}</KV>
             <KV label="Rollback"><span className="inline-flex items-center gap-2"><Undo2 size={13} className="text-gold" />{strategy.rollbackNote}</span></KV>
           </div>
-          <h3 className="mt-6 font-mono text-[10.5px] uppercase tracking-label text-gold">Steps</h3>
+          <h3 className="mt-6 app-section">Steps</h3>
           <ol className="mt-2 list-decimal space-y-1 pl-5 text-[13px] text-ivory">{strategy.steps.map((s) => <li key={s}>{s}</li>)}</ol>
         </Panel>
       )}
@@ -482,14 +494,13 @@ export function Recovery() {
   const q = useIncident(id);
   return (
     <>
-      <header className="mb-10 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-        <div>
-          <div className="flex items-center gap-3"><p className="eyebrow">Recovery Simulator</p>{q.data && <Badge tone={q.data.source.kind === "live" ? "success" : "gold"}>{q.data.source.kind === "live" ? "Live" : "Demo data"}</Badge>}</div>
-          <h1 className="display gold-text mt-4 text-[clamp(36px,5.5vw,72px)]">Recovery Intelligence.</h1>
-          <p className="mt-4 font-display text-[clamp(20px,2.2vw,28px)] italic text-ivory/90">Evaluate possible futures before changing the present.</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3"><IncidentSwitcherBar /></div>
-      </header>
+      <PageHeader
+        eyebrow="Recovery Simulator"
+        title="Recovery intelligence"
+        subtitle="Evaluate possible futures before changing the present. Simulate, compare, get a human decision, then execute with verification."
+        source={q.data?.source}
+        actions={<IncidentSwitcherBar />}
+      />
       {ready && incidents.length === 0 ? (
         <div className="panel"><EmptyState title="No incident to recover" body="Simulate an incident to evaluate recovery strategies." action={<SimulateIncidentButton />} /></div>
       ) : (

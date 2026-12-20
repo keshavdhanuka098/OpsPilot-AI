@@ -15,7 +15,7 @@ const clock = (ts: number) => new Date(ts).toISOString().slice(11, 19);
 function EvidenceList({ title, items, tone }: { title: string; items: { title: string; detail: string }[]; tone: string }) {
   return (
     <div>
-      <h4 className={`font-mono text-[10.5px] uppercase tracking-label ${tone}`}>{title} ({items.length})</h4>
+      <h4 className={`text-[12px] font-semibold ${tone}`}>{title} ({items.length})</h4>
       {items.length === 0 ? <p className="mt-2 text-[12.5px] text-mute">None recorded.</p> : (
         <ul className="mt-2 space-y-2">{items.map((e) => <li key={e.title + e.detail} className="text-[12.5px] leading-snug text-ivory">{e.title}<span className="block text-mute">{e.detail}</span></li>)}</ul>
       )}
@@ -43,7 +43,7 @@ function Body({ r }: { r: IncidentReport }) {
       </dl>
 
       <div>
-        <h3 className="font-mono text-[10.5px] uppercase tracking-label text-gold">Root cause</h3>
+        <h3 className="app-section">Root cause</h3>
         <p className="mt-2 text-[14px] text-ivory">{r.rootCause.statement ?? "No root cause identified: the system abstained."}</p>
         <p className="mt-1 text-[12.5px] leading-relaxed text-mute">{r.rootCause.explanation}</p>
       </div>
@@ -55,20 +55,20 @@ function Body({ r }: { r: IncidentReport }) {
       </div>
 
       <div>
-        <h3 className="font-mono text-[10.5px] uppercase tracking-label text-gold">Affected services</h3>
+        <h3 className="app-section">Affected services</h3>
         <ul className="mt-2 flex flex-wrap gap-2">{r.affectedServices.map((s) => <li key={s.id} className="flex items-center gap-2 rounded-md border border-line px-2.5 py-1.5 text-[12.5px] text-ivory">{s.name}<StateBadge state={s.state} /></li>)}</ul>
       </div>
 
       {r.recommendationRationale && (
         <div>
-          <h3 className="font-mono text-[10.5px] uppercase tracking-label text-gold">Recommendation</h3>
+          <h3 className="app-section">Recommendation</h3>
           <p className="mt-2 text-[13px] leading-relaxed text-ivory">{r.recommendationRationale}</p>
         </div>
       )}
 
       {r.approvals.length > 0 && (
         <div>
-          <h3 className="font-mono text-[10.5px] uppercase tracking-label text-gold">Approvals</h3>
+          <h3 className="app-section">Approvals</h3>
           <ul className="mt-2 space-y-1 text-[13px] text-ivory">{r.approvals.map((a) => <li key={a.id}>{a.id} · {a.status}{a.decidedBy ? ` by ${a.decidedBy}` : ""} · requested by {a.requestedBy ?? "agent"}</li>)}</ul>
         </div>
       )}
@@ -78,7 +78,7 @@ function Body({ r }: { r: IncidentReport }) {
       )}
 
       <div>
-        <h3 className="font-mono text-[10.5px] uppercase tracking-label text-gold">Timeline</h3>
+        <h3 className="app-section">Timeline</h3>
         <ol className="mt-2 max-h-[300px] space-y-1.5 overflow-y-auto pr-1 font-mono text-[11.5px]">
           {r.timeline.map((t, i) => <li key={i} className="flex gap-3 text-mute"><span className="shrink-0">{clock(t.ts)}</span><span className="w-[88px] shrink-0 text-gold">{t.source}</span><span className="min-w-0 text-ivory">{t.message}</span></li>)}
         </ol>
@@ -86,11 +86,11 @@ function Body({ r }: { r: IncidentReport }) {
 
       <div className="grid gap-5 md:grid-cols-2">
         <div>
-          <h3 className="font-mono text-[10.5px] uppercase tracking-label text-gold">Lessons</h3>
+          <h3 className="app-section">Lessons</h3>
           <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[13px] text-ivory">{r.lessons.map((l) => <li key={l}>{l}</li>)}</ul>
         </div>
         <div>
-          <h3 className="font-mono text-[10.5px] uppercase tracking-label text-gold">Similar past incidents</h3>
+          <h3 className="app-section">Similar past incidents</h3>
           {r.similarIncidents.length === 0 ? <p className="mt-2 text-[12.5px] text-mute">None.</p> : (
             <ul className="mt-2 space-y-1.5 text-[13px] text-ivory">{r.similarIncidents.map((s) => <li key={s.id}>{s.id} · {s.title} <span className="text-mute">({s.outcome})</span></li>)}</ul>
           )}
@@ -99,7 +99,7 @@ function Body({ r }: { r: IncidentReport }) {
       </div>
 
       <div className="rounded-md border border-line bg-deep p-3">
-        <h3 className="font-mono text-[10.5px] uppercase tracking-label text-gold">Provenance</h3>
+        <h3 className="app-section">Provenance</h3>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-[12px] leading-relaxed text-mute">{r.provenance.map((p) => <li key={p}>{p}</li>)}</ul>
       </div>
     </div>

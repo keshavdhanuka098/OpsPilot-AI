@@ -53,7 +53,7 @@ export const DialogFooter = ({ className, ...p }: HTMLAttributes<HTMLDivElement>
 );
 export const DialogTitle = forwardRef<ElementRef<typeof D.Title>, ComponentPropsWithoutRef<typeof D.Title>>(
   ({ className, ...p }, ref) => (
-    <D.Title ref={ref} className={cn("font-display text-[26px] font-semibold uppercase tracking-[0.04em] text-ivory", className)} {...p} />
+    <D.Title ref={ref} className={cn("font-display text-[22px] font-semibold tracking-[0.01em] text-ivory", className)} {...p} />
   ),
 );
 DialogTitle.displayName = "DialogTitle";

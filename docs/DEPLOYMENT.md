@@ -33,6 +33,7 @@ Without `VITE_API_BASE_URL` the frontend uses its labelled demo provider (Simula
 | Variable | Default | Meaning |
 |---|---|---|
 | `OPSPILOT_DB` | `opspilot.db` | SQLite file (incidents, approvals, executions, memory, audit) |
+| `OPSPILOT_DATASET_DB` | bundled `backend/data/teammate/teammate_incidents.db` | Optional, read-only teammate evidence database. **Never** set it to the same file as `OPSPILOT_DB`; see [DATASET_INTEGRATION.md](DATASET_INTEGRATION.md) |
 | `OPSPILOT_STEP_DELAY` | `0.5` | Seconds of pacing between pipeline steps (0 for tests) |
 | `OPSPILOT_TOOL_TIMEOUT` / `_TOOL_RETRIES` | see `config.py` | Tool timeout, retries (read-only tools only) |
 | `OPSPILOT_CONFIDENCE_THRESHOLD` | `0.60` | Below this, or on any abstention rule, the system abstains |

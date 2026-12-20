@@ -35,15 +35,15 @@ export function ServiceInspector({
       <SheetContent aria-describedby={undefined}>
         {svc && (
           <div className="flex h-full flex-col overflow-y-auto p-6">
-            <p className="eyebrow">Service inspector</p>
+            <p className="text-[12px] font-medium tracking-[0.02em] text-gold">Service inspector</p>
             <SheetTitle className="mt-3 pr-8">{svc.name}</SheetTitle>
             <SheetDescription className="mt-1 text-[13px] text-mute">
               {svc.kind} · owned by {svc.owner}
             </SheetDescription>
             <div className="mt-4 flex flex-wrap gap-2">
               <StateBadge state={state} />
-              {isRoot && <span className="rounded-full border border-gold/50 bg-gold/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-label text-gold">Root cause</span>}
-              {graph?.affectedIds.includes(svc.id) && !isRoot && <span className="rounded-full border border-critical/40 bg-critical/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-label text-critical">Affected</span>}
+              {isRoot && <span className="rounded-full border border-gold/50 bg-gold/10 px-2.5 py-0.5 app-section">Root cause</span>}
+              {graph?.affectedIds.includes(svc.id) && !isRoot && <span className="rounded-full border border-critical/40 bg-critical/10 px-2.5 py-0.5 text-[12px] font-medium text-critical">Affected</span>}
             </div>
             <dl className="mt-6 grid grid-cols-3 gap-4 rounded-lg border border-line bg-deep p-4">
               <KV label="Latency">{num(svc.metrics.latencyMs, " ms")}</KV>
@@ -56,13 +56,13 @@ export function ServiceInspector({
               </p>
             )}
             {svc.note && <p className="mt-4 text-[13.5px] leading-relaxed text-ivory">{svc.note}</p>}
-            <p className="mt-4 font-mono text-[10.5px] uppercase tracking-label text-mute">
+            <p className="mt-4 app-label">
               Last telemetry {svc.lastTelemetryAt ? fmtAgo(svc.lastTelemetryAt) : "never"}
             </p>
 
             {[["Depends on (upstream)", ups.map((e) => ({ id: e.from, label: e.label }))], ["Impacts (downstream)", downs.map((e) => ({ id: e.to, label: e.label }))]].map(([title, items]) => (
               <div key={title as string} className="mt-7">
-                <h3 className="font-mono text-[10.5px] uppercase tracking-label text-gold">{title as string}</h3>
+                <h3 className="app-section">{title as string}</h3>
                 <ul className="mt-3 space-y-2">
                   {(items as { id: ServiceId; label: string }[]).length === 0 && <li className="text-[13px] text-mute">None</li>}
                   {(items as { id: ServiceId; label: string }[]).map((x) => {

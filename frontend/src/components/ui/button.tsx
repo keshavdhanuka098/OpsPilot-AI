@@ -4,21 +4,21 @@ import { forwardRef, type ButtonHTMLAttributes } from "react";
 import { cn } from "../../lib/utils";
 
 export const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[6px] font-mono uppercase tracking-[0.14em] transition-all duration-200 ease-royal disabled:pointer-events-none disabled:opacity-40 active:scale-[0.98] [&_svg]:shrink-0",
+  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[6px] font-sans font-medium tracking-[0.005em] transition-colors duration-150 ease-royal disabled:pointer-events-none disabled:opacity-40 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        gold: "bg-gold text-obsidian hover:bg-gold-pale shadow-[0_0_0_1px_rgba(201,169,110,0.4)] hover:shadow-glow",
-        outline: "border border-gold/40 text-ivory hover:border-gold hover:bg-gold/10",
+        gold: "bg-gold text-obsidian hover:bg-gold-pale",
+        outline: "border border-line text-ivory hover:border-gold/60 hover:bg-ivory/[0.04]",
         ghost: "text-mute hover:bg-ivory/5 hover:text-ivory",
         subtle: "border border-line bg-elevated text-ivory hover:border-gold/40",
         danger: "border border-critical/50 bg-critical/10 text-critical hover:bg-critical/20",
       },
       size: {
-        sm: "h-8 px-3 text-[10.5px]",
-        md: "h-10 px-4 text-[11px]",
-        lg: "h-12 px-6 text-[12px]",
-        icon: "h-9 w-9 text-[11px]",
+        sm: "h-8 px-3 text-[12px]",
+        md: "h-10 px-4 text-[13px]",
+        lg: "h-12 px-6 text-[14px]",
+        icon: "h-9 w-9 text-[12px]",
       },
     },
     defaultVariants: { variant: "outline", size: "md" },

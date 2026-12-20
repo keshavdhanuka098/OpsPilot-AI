@@ -41,7 +41,7 @@ function EvidenceList({ items, stance }: { items: EvidenceItem[]; stance: Eviden
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <Badge>{e.kind}</Badge>
                 {e.service && <Badge tone="neutral">{e.service}</Badge>}
-                <span className="font-mono text-[10px] uppercase tracking-label text-mute">weight {Math.round(e.weight * 100)}%</span>
+                <span className="app-label">weight {Math.round(e.weight * 100)}%</span>
                 {e.hypothesisIds.map((h) => <Badge key={h} tone="gold">{h.toUpperCase()}</Badge>)}
               </div>
             </div>
@@ -142,7 +142,7 @@ function Body({ incident, bundle }: { incident: Incident; bundle: EvidenceBundle
         <div role="alert" className="mb-5 flex gap-4 rounded-lg border border-warning/40 bg-warning/[0.07] p-5">
           <AlertTriangle className="mt-0.5 shrink-0 text-warning" size={20} />
           <div>
-            <p className="font-display text-[22px] font-semibold uppercase tracking-[0.04em] text-warning">AI abstains</p>
+            <p className="text-[20px] font-semibold text-warning">AI abstains</p>
             <p className="mt-1 text-[14px] leading-relaxed text-ivory">{c.abstainReason}</p>
             <p className="mt-2 text-[13px] text-mute">No recovery is recommended. A human responder should obtain the evidence listed under Confidence analysis.</p>
           </div>
@@ -185,7 +185,7 @@ function Body({ incident, bundle }: { incident: Incident; bundle: EvidenceBundle
               </table>
               {c.requiredEvidence && (
                 <div className="mt-5 rounded-lg border border-warning/30 bg-warning/5 p-4">
-                  <p className="font-mono text-[10.5px] uppercase tracking-label text-warning">Evidence needed to proceed</p>
+                  <p className="text-[12px] font-medium text-warning">Evidence needed to proceed</p>
                   <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[13px] text-ivory">{c.requiredEvidence.map((r) => <li key={r}>{r}</li>)}</ul>
                 </div>
               )}
@@ -236,7 +236,7 @@ function Body({ incident, bundle }: { incident: Incident; bundle: EvidenceBundle
                 <li key={e.id} className="flex gap-3 border-b border-line/50 py-2.5 last:border-0">
                   <span className="w-[64px] shrink-0 font-mono text-[10.5px] text-mute">{fmtTime(e.ts)}</span>
                   <div className="min-w-0">
-                    <p className="font-mono text-[10px] uppercase tracking-label text-gold">{AGENT_NAMES[e.agentId]}</p>
+                    <p className="app-section">{AGENT_NAMES[e.agentId]}</p>
                     <p className={cn("break-words text-[12.5px] leading-snug", e.kind === "warning" ? "text-warning" : e.kind === "decision" ? "text-gold-pale" : "text-ivory")}>{e.message}</p>
                   </div>
                 </li>
@@ -284,7 +284,7 @@ export function Investigation() {
             <QueryBoundary query={ev} skeleton={<Skeleton className="h-[500px]" />}>
               {(b) => (
                 <>
-                  <p className="mb-4 font-mono text-[10px] uppercase tracking-label text-mute">
+                  <p className="mb-4 app-label">
                     Updates: {stream === "demo" ? "polling the demo provider" : stream === "open" ? "WebSocket connected" : stream === "connecting" ? "connecting WebSocket" : stream === "closed" ? "WebSocket closed, polling" : "—"}
                   </p>
                   <Body incident={d.incident} bundle={b} />

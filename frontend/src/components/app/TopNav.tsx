@@ -56,7 +56,7 @@ function EnvironmentSelector() {
             <SelectItem key={e.id} value={e.id}>
               <span className="flex items-center gap-2">
                 {e.label}
-                <span className="font-mono text-[9.5px] uppercase tracking-label text-mute">
+                <span className="text-[11px] font-medium text-mute">
                   {e.id === "simulation" && kind !== "live" ? "demo" : connected ? "live" : "not connected"}
                 </span>
               </span>
@@ -85,7 +85,7 @@ function SystemHealth() {
   }
   return (
     <Tooltip content={kind === "demo" ? "Computed from demo data. Not live infrastructure." : kind === "live" ? "From the connected backend." : "No data source."}>
-      <Link to="/command-centre" aria-label={`System health: ${label}`} className="hidden h-10 items-center gap-2.5 rounded-md border border-line px-3 font-mono text-[10.5px] uppercase tracking-label text-ivory transition-colors hover:border-gold/40 md:flex">
+      <Link to="/command-centre" aria-label={`System health: ${label}`} className="hidden h-10 items-center gap-2.5 rounded-md border border-line px-3 text-[12px] font-medium text-ivory transition-colors hover:border-gold/40 md:flex">
         <span className={cn("h-2 w-2 rounded-full", dot, q.data && "animate-pulse")} />
         {label}
         {kind === "demo" && <span className="text-gold">· demo</span>}
@@ -117,7 +117,7 @@ function Notifications() {
           <button
             disabled={unread.length === 0}
             onClick={() => markRead(items.map((n) => n.id))}
-            className="rounded px-2 py-1 font-mono text-[10px] uppercase tracking-label text-gold hover:bg-gold/10 disabled:text-mute disabled:opacity-60"
+            className="rounded px-2 py-1 app-section hover:bg-gold/10 disabled:text-mute disabled:opacity-60"
           >
             Mark all read
           </button>
@@ -138,7 +138,7 @@ function Notifications() {
               <span className="min-w-0 flex-1">
                 <span className={cn("block text-[13px] font-medium", TONE_TEXT[n.tone])}>{n.title}</span>
                 <span className="block text-[12px] leading-snug text-mute">{n.body}</span>
-                <span className="mt-1 block font-mono text-[9.5px] uppercase tracking-label text-mute/70">{fmtAgo(n.ts)}</span>
+                <span className="mt-1 block text-[11px] text-mute/80">{fmtAgo(n.ts)}</span>
               </span>
             </DropdownMenuItem>
           ))}
@@ -191,12 +191,12 @@ export function TopNav() {
         </div>
       </header>
       {kind === "demo" && (
-        <div role="note" className="flex items-center justify-center gap-2 border-b border-gold/20 bg-gold/[0.07] px-4 py-1.5 text-center font-mono text-[10.5px] uppercase tracking-label text-gold">
+        <div role="note" className="flex items-center justify-center gap-2 border-b border-gold/20 bg-gold/[0.07] px-4 py-1.5 text-center app-section">
           <ShieldAlert size={12} className="shrink-0" /> Demo data · simulated scenarios · not connected to live infrastructure
         </div>
       )}
       {kind === "disconnected" && (
-        <div role="note" className="flex items-center justify-center gap-2 border-b border-line bg-elevated px-4 py-1.5 text-center font-mono text-[10.5px] uppercase tracking-label text-mute">
+        <div role="note" className="flex items-center justify-center gap-2 border-b border-line bg-elevated px-4 py-1.5 text-center app-label">
           <ShieldAlert size={12} className="shrink-0" /> {environment} has no backend connected
         </div>
       )}

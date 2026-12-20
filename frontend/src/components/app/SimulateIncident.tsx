@@ -48,7 +48,7 @@ export function SimulateIncidentDialog({ open, onOpenChange }: { open: boolean; 
               role="radio"
               aria-checked={sel === s.id}
               onClick={() => setPicked(s.id)}
-              className={cn("rounded-lg border p-4 text-left transition-all", sel === s.id ? "border-gold bg-gold/10 shadow-glow" : "border-line hover:border-gold/40")}
+              className={cn("rounded-lg border p-4 text-left transition-all", sel === s.id ? "border-gold bg-gold/10" : "border-line hover:border-gold/40")}
             >
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[15px] font-medium text-ivory">{s.title}</span>

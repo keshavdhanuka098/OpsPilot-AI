@@ -23,7 +23,7 @@ export function Tooltip({
           side={side}
           sideOffset={8}
           className={cn(
-            "z-[80] max-w-xs rounded-md border border-gold/30 bg-elevated px-3 py-2 font-mono text-[11px] tracking-wide text-ivory shadow-card animate-pop-in",
+            "z-[80] max-w-xs rounded-md border border-line bg-elevated px-3 py-2 text-[12px] leading-snug text-ivory shadow-card animate-pop-in",
             className,
           )}
         >

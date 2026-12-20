@@ -98,7 +98,7 @@ export function GlobalSearch({ className }: { className?: string }) {
             lastGroup = r.group;
             return (
               <li key={`${r.group}-${r.id}`} role="presentation">
-                {header && <p className="px-3 pb-1 pt-2 font-mono text-[10px] uppercase tracking-label text-mute">{header}</p>}
+                {header && <p className="px-3 pb-1 pt-2 app-label">{header}</p>}
                 <button
                   role="option"
                   aria-selected={i === active}

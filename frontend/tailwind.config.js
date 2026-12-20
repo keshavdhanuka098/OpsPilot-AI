@@ -9,6 +9,7 @@ export default {
         charcoal: "#121519",
         elevated: "#181C21",
         line: "#292D32",
+        bronze: "#8C7348",
         gold: {
           DEFAULT: "#C9A96E",
           muted: "#A88952",
@@ -35,7 +36,7 @@ export default {
       },
       boxShadow: {
         card: "0 1px 0 0 rgba(244,241,234,0.04) inset, 0 24px 48px -24px rgba(0,0,0,0.7)",
-        glow: "0 0 0 1px rgba(201,169,110,0.35), 0 12px 40px -12px rgba(201,169,110,0.25)",
+        glow: "0 0 0 1px rgba(201,169,110,0.55)",
       },
       letterSpacing: {
         wordmark: "0.32em",
@@ -52,7 +53,7 @@ export default {
         "slide-out-left": { from: { transform: "translateX(0)" }, to: { transform: "translateX(-100%)" } },
         "pop-in": { from: { opacity: "0", transform: "translateY(-4px) scale(0.98)" }, to: { opacity: "1", transform: "translateY(0) scale(1)" } },
         shimmer: { "100%": { transform: "translateX(100%)" } },
-        "pulse-ring": { "0%": { boxShadow: "0 0 0 0 rgba(225,109,105,0.5)" }, "100%": { boxShadow: "0 0 0 10px rgba(225,109,105,0)" } },
+        "pulse-ring": { "0%": { boxShadow: "0 0 0 0 rgba(225,109,105,0.45)" }, "100%": { boxShadow: "0 0 0 6px rgba(225,109,105,0)" } },
       },
       animation: {
         "fade-in": "fade-in 180ms ease-out",

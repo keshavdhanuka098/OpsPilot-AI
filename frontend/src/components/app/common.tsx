@@ -68,14 +68,14 @@ export function PageHeader({
   source?: DataSource;
 }) {
   return (
-    <header className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+    <header className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-3">
-          <p className="eyebrow">{eyebrow}</p>
+          <p className="text-[12px] font-medium tracking-[0.02em] text-gold">{eyebrow}</p>
           <SourceBadge source={source} />
         </div>
-        <h1 className="display mt-3 text-[clamp(28px,3.4vw,44px)] text-ivory">{title}</h1>
-        {subtitle && <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-mute">{subtitle}</p>}
+        <h1 className="app-title mt-2">{title}</h1>
+        {subtitle && <p className="mt-2 max-w-3xl text-[14px] leading-relaxed text-mute">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-3">{actions}</div>}
     </header>
@@ -102,10 +102,10 @@ export function Panel({
   return (
     <section id={id} className={cn("panel flex min-w-0 flex-col", className)}>
       {(title || actions) && (
-        <div className="flex items-start justify-between gap-3 border-b border-line/80 px-5 py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-line/80 px-5 py-3.5">
           <div className="min-w-0">
-            <h2 className="font-mono text-[11px] uppercase tracking-label text-gold">{title}</h2>
-            {subtitle && <p className="mt-1 text-[12.5px] text-mute">{subtitle}</p>}
+            <h2 className="app-section">{title}</h2>
+            {subtitle && <p className="mt-0.5 text-[12px] leading-snug text-mute">{subtitle}</p>}
           </div>
           {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
         </div>
@@ -121,32 +121,25 @@ export function MetricCard({
   hint,
   tone = "default",
   icon,
-  index = 0,
 }: {
   label: string;
   value: ReactNode;
   hint?: ReactNode;
   tone?: "default" | "critical" | "warning" | "success";
   icon?: ReactNode;
+  /** Kept for call-site compatibility; entrance staggering was removed. */
   index?: number;
 }) {
   const color = { default: "text-ivory", critical: "text-critical", warning: "text-warning", success: "text-success" }[tone];
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, ease, delay: index * 0.05 }}
-      whileHover={{ y: -2 }}
-      className="panel group relative overflow-hidden p-5 transition-colors hover:border-gold/40"
-    >
-      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/50 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+    <div className="panel p-4">
       <div className="flex items-start justify-between gap-2">
-        <p className="font-mono text-[10.5px] uppercase tracking-label text-mute">{label}</p>
-        <span className="text-gold/70">{icon}</span>
+        <p className="app-label">{label}</p>
+        <span className="text-mute" aria-hidden="true">{icon}</span>
       </div>
-      <p className={cn("mt-4 font-display text-[40px] font-semibold leading-none tabular-nums", color)}>{value}</p>
-      {hint && <p className="mt-3 text-[12px] text-mute">{hint}</p>}
-    </motion.div>
+      <p className={cn("mt-2.5 text-[30px] font-semibold leading-none tabular-nums tracking-tight", color)}>{value}</p>
+      {hint && <p className="mt-2 text-[11.5px] leading-snug text-mute">{hint}</p>}
+    </div>
   );
 }
 
@@ -167,10 +160,10 @@ export function EmptyState({
 }) {
   return (
     <div className={cn("flex flex-col items-center justify-center gap-3 px-6 py-12 text-center", className)}>
-      <span className="grid h-12 w-12 place-items-center rounded-full border border-gold/25 bg-gold/5 text-gold">
+      <span className="grid h-11 w-11 place-items-center rounded-full border border-line bg-elevated text-gold">
         {icon ?? <CircleDashed size={20} />}
       </span>
-      <h3 className="font-display text-[22px] font-semibold uppercase tracking-[0.04em] text-ivory">{title}</h3>
+      <h3 className="text-[17px] font-semibold text-ivory">{title}</h3>
       {body && <p className="max-w-md text-[13.5px] leading-relaxed text-mute">{body}</p>}
       {action && <div className="mt-2">{action}</div>}
     </div>
@@ -183,7 +176,7 @@ export function ErrorState({ error, onRetry, className }: { error: unknown; onRe
       <span className="grid h-12 w-12 place-items-center rounded-full border border-critical/40 bg-critical/10 text-critical">
         <AlertTriangle size={20} />
       </span>
-      <h3 className="font-display text-[22px] font-semibold uppercase tracking-[0.04em] text-ivory">Could not load data</h3>
+      <h3 className="text-[17px] font-semibold text-ivory">Could not load data</h3>
       <p className="max-w-md text-[13.5px] leading-relaxed text-mute">
         {errorMessage(error)}
         {error instanceof ApiError && error.status ? ` (HTTP ${error.status})` : ""}
@@ -269,7 +262,7 @@ export function ConfidenceBar({ value, threshold, className }: { value: number; 
   return (
     <div className={cn("relative h-2 w-full overflow-hidden rounded-full bg-elevated", className)} role="meter" aria-valuenow={Math.round(value * 100)} aria-valuemin={0} aria-valuemax={100}>
       <motion.div
-        className={cn("h-full rounded-full", below ? "bg-warning" : "bg-gradient-to-r from-gold-muted to-gold-pale")}
+        className={cn("h-full rounded-full", below ? "bg-warning" : "bg-gold")}
         initial={{ width: 0 }}
         animate={{ width: `${value * 100}%` }}
         transition={{ duration: 0.9, ease }}
@@ -292,7 +285,7 @@ export function Fade({ children, k }: { children: ReactNode; k: string }) {
 export function KV({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="min-w-0">
-      <dt className="font-mono text-[10px] uppercase tracking-label text-mute">{label}</dt>
+      <dt className="app-label">{label}</dt>
       <dd className="mt-1 text-[14px] text-ivory">{children}</dd>
     </div>
   );

@@ -7,7 +7,7 @@ export const Sheet = D.Root;
 export const SheetClose = D.Close;
 export const SheetTitle = forwardRef<ElementRef<typeof D.Title>, ComponentPropsWithoutRef<typeof D.Title>>(
   ({ className, ...p }, ref) => (
-    <D.Title ref={ref} className={cn("font-display text-[24px] font-semibold uppercase tracking-[0.04em] text-ivory", className)} {...p} />
+    <D.Title ref={ref} className={cn("font-display text-[22px] font-semibold tracking-[0.01em] text-ivory", className)} {...p} />
   ),
 );
 SheetTitle.displayName = "SheetTitle";

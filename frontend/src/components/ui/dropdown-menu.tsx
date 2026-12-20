@@ -31,6 +31,6 @@ export const DropdownMenuItem = forwardRef<ElementRef<typeof M.Item>, ComponentP
 DropdownMenuItem.displayName = "DropdownMenuItem";
 
 export const DropdownMenuLabel = ({ className, ...p }: ComponentPropsWithoutRef<typeof M.Label>) => (
-  <M.Label className={cn("px-3 py-2 font-mono text-[10px] uppercase tracking-label text-mute", className)} {...p} />
+  <M.Label className={cn("px-3 py-2 app-label", className)} {...p} />
 );
 export const DropdownMenuSeparator = () => <M.Separator className="my-1 h-px bg-line" />;

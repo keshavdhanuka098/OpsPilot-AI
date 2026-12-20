@@ -63,7 +63,7 @@ export function RankingChart({ data, onSelect, selected }: { data: PredictiveRec
           <li key={s.id}>
             <button type="button" onClick={() => onSelect(s.id)} aria-pressed={selected === s.id}
               className={cn("flex w-full flex-wrap items-center gap-x-4 gap-y-2 rounded-md border px-4 py-3 text-left transition-colors", selected === s.id ? "border-gold/60 bg-gold/5" : "border-line hover:border-gold/30")}>
-              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full font-mono text-[11px] text-ink" style={{ background: colorOf(data, s.id) }}>{s.rank}</span>
+              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full font-mono text-[11px] text-obsidian" style={{ background: colorOf(data, s.id) }}>{s.rank}</span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[13.5px] text-ivory">{s.name}</span>
                 <StrategyFlags s={s} recommended={s.recommended} />
@@ -95,7 +95,7 @@ export function TradeoffRadar({ data }: { data: PredictiveRecovery }) {
       </div>
       <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[560px] text-left text-[13px]">
-          <thead className="font-mono text-[10px] uppercase tracking-label text-mute">
+          <thead className="app-label">
             <tr className="border-b border-line"><th className="py-2 pr-3 font-normal">Strategy</th>{DIM.map((d) => <th key={d.key} className="px-3 font-normal">{d.label} ({Math.round(data.ranking.weights[d.key] * 100)}%)</th>)}<th className="pl-3 font-normal">Composite</th></tr>
           </thead>
           <tbody>
@@ -194,7 +194,7 @@ export function TrajectoryChart({ strategy, data }: { strategy: PredStrategy; da
 export function ConsequenceList({ title, window, items }: { title: string; window?: number[]; items: PredConsequence[] }) {
   return (
     <div>
-      <h4 className="font-mono text-[10.5px] uppercase tracking-label text-gold">{title}{window ? ` · ${window[0]}–${window[1]} min` : ""}</h4>
+      <h4 className="app-section">{title}{window ? ` · ${window[0]}–${window[1]} min` : ""}</h4>
       {items.length === 0 ? <p className="mt-2 text-[12.5px] text-mute">No change above the model’s noise floor.</p> : (
         <ul className="mt-2 space-y-2">
           {items.map((c, i) => (

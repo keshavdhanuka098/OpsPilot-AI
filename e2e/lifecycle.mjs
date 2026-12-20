@@ -4,8 +4,10 @@ const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const APP = process.env.APP_URL ?? "http://localhost:4173";
 const API = process.env.API_URL ?? "http://localhost:8077";
-const SHOTS = process.env.SHOTS ?? "/tmp/claude-0/shots";
+const SHOTS = process.env.SHOTS ?? path.join(os.tmpdir(), "opspilot-shots");
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 fs.mkdirSync(SHOTS, { recursive: true });
 
 let failed = 0;
@@ -114,7 +116,7 @@ await page.waitForSelector("text=/WebSocket connected/i", { timeout: 15000 });
 // Real downtime: kill the backend process, then bring it back on the same DB.
 import { execSync, spawn } from "node:child_process";
 const BACKEND_DIR = process.env.BACKEND_DIR ?? new URL("../backend", import.meta.url).pathname;
-const backendEnv = { ...process.env, OPSPILOT_DB: process.env.OPSPILOT_DB ?? "/tmp/claude-0/e2e.db", OPSPILOT_STEP_DELAY: "0.3" };
+const backendEnv = { ...process.env, OPSPILOT_DB: process.env.OPSPILOT_DB ?? path.join(os.tmpdir(), "opspilot-e2e.db"), OPSPILOT_STEP_DELAY: "0.3" };
 // kill by listening port (never by command-line pattern, which can match unrelated shells)
 const pids = execSync("lsof -ti tcp:8077 -sTCP:LISTEN || true").toString().split(/\s+/).filter(Boolean);
 for (const pid of pids) process.kill(Number(pid), "SIGKILL");

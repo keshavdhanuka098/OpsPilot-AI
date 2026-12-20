@@ -1,5 +1,6 @@
 import {
   BaseEdge,
+  EdgeLabelRenderer,
   Background,
   BackgroundVariant,
   Controls,
@@ -26,21 +27,25 @@ import { Tooltip } from "../ui/tooltip";
 
 /* ------------------------------- geometry ---------------------------------- */
 
+/*
+ * Columns follow the direction of failure propagation (edge from -> to), so a cascade reads left to right:
+ * sync -> pool -> api -> order -> checkout, with payment feeding checkout from below.
+ */
 const FULL_POS: Record<ServiceId, { x: number; y: number }> = {
-  "inventory-sync": { x: 0, y: 190 },
-  "database-pool": { x: 300, y: 190 },
-  "inventory-api": { x: 600, y: 0 },
-  "order-service": { x: 600, y: 190 },
-  "payment-gateway": { x: 600, y: 380 },
-  checkout: { x: 900, y: 190 },
+  "inventory-sync": { x: 0, y: 150 },
+  "database-pool": { x: 290, y: 150 },
+  "inventory-api": { x: 580, y: 0 },
+  "order-service": { x: 870, y: 150 },
+  "payment-gateway": { x: 870, y: 330 },
+  checkout: { x: 1160, y: 150 },
 };
 const MINI_POS: Record<ServiceId, { x: number; y: number }> = {
-  "inventory-sync": { x: 0, y: 84 },
-  "database-pool": { x: 172, y: 84 },
-  "inventory-api": { x: 344, y: 0 },
-  "order-service": { x: 344, y: 84 },
-  "payment-gateway": { x: 344, y: 168 },
-  checkout: { x: 516, y: 84 },
+  "inventory-sync": { x: 0, y: 70 },
+  "database-pool": { x: 166, y: 70 },
+  "inventory-api": { x: 332, y: 0 },
+  "order-service": { x: 498, y: 70 },
+  "payment-gateway": { x: 498, y: 148 },
+  checkout: { x: 664, y: 70 },
 };
 
 export type Highlights = { dependencies: boolean; rootCause: boolean; affected: boolean };
@@ -53,6 +58,9 @@ type ServiceNodeData = {
   related: "upstream" | "downstream" | null;
   dimmed: boolean;
   selected: boolean;
+  /** Distance from the root cause along the failure path (root = 0). null when not on the cascade. */
+  hop: number | null;
+  rootName: string | null;
 } & Record<string, unknown>;
 type SNode = Node<ServiceNodeData, "service">;
 
@@ -72,7 +80,7 @@ function Meter({ value, color }: { value: number | null; color: string }) {
 }
 
 const ServiceNode = memo(function ServiceNode({ data }: NodeProps<SNode>) {
-  const { service: s, compact, root, affected, related, dimmed, selected } = data;
+  const { service: s, compact, root, affected, related, dimmed, selected, hop, rootName } = data;
   const meta = STATE_META[s.state];
   const hover = (
     <div className="space-y-1 text-left">
@@ -84,54 +92,64 @@ const ServiceNode = memo(function ServiceNode({ data }: NodeProps<SNode>) {
         Latency {num(s.metrics.latencyMs, " ms")} · Errors {num(s.metrics.errorRate, "%", 1)} · Util {num(s.metrics.utilization, "%")}
       </p>
       <p className="text-mute">Telemetry {s.lastTelemetryAt ? fmtAgo(s.lastTelemetryAt) : "never"}</p>
-      {s.note && <p className="text-gold">{s.note}</p>}
+      {root && <p className="text-gold-pale">Root cause of the current incident</p>}
+      {!root && hop != null && <p className="text-warning">Hop {hop} from the root cause{rootName ? ` (${rootName})` : ""}</p>}
+      {s.note && <p className="text-gold-pale">{s.note}</p>}
     </div>
   );
   return (
     <Tooltip content={hover} side="top" className="max-w-[300px]">
       <motion.div
         role="button"
-        aria-label={`${s.name}, ${meta.label}. Latency ${num(s.metrics.latencyMs, " milliseconds")}, error rate ${num(s.metrics.errorRate, " percent", 1)}.`}
+        aria-label={`${s.name}, ${meta.label}${root ? ", root cause" : hop != null ? `, hop ${hop} from the root cause` : ""}. Latency ${num(s.metrics.latencyMs, " milliseconds")}, error rate ${num(s.metrics.errorRate, " percent", 1)}.`}
         animate={{
-          borderColor: selected ? "#E5D2A8" : root && !compact ? "#C9A96E" : meta.hex + (s.state === "healthy" ? "55" : "cc"),
+          borderColor: selected ? "#E5D2A8" : root ? "#C9A96E" : meta.hex + (s.state === "healthy" ? "55" : "cc"),
           opacity: dimmed ? 0.32 : 1,
-          boxShadow:
-            s.state === "critical"
-              ? `0 0 28px -6px ${meta.hex}88`
-              : selected
-                ? "0 0 0 1px rgba(229,210,168,0.6), 0 0 28px -8px rgba(201,169,110,0.6)"
-                : "0 10px 30px -14px rgba(0,0,0,0.8)",
+          boxShadow: root
+            ? "0 0 0 2px rgba(201,169,110,0.55)"
+            : selected
+              ? "0 0 0 1px rgba(229,210,168,0.7)"
+              : "0 8px 20px -14px rgba(0,0,0,0.8)",
         }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
         className={cn(
           "relative rounded-lg border bg-charcoal",
-          compact ? "w-[150px] px-3 py-2.5" : "w-[220px] p-4",
+          compact ? "w-[136px] px-3 py-2.5" : "w-[220px] p-4",
           s.state === "unknown" && "border-dashed",
         )}
       >
         <Handle type="target" position={Position.Left} className="!h-2 !w-2 !border-0 !bg-line" />
         <Handle type="source" position={Position.Right} className="!h-2 !w-2 !border-0 !bg-line" />
-        {!compact && (root || affected || related) && (
+        {(root || affected || related) && (
           <div className="absolute -top-2.5 left-3 flex gap-1.5">
-            {root && <span className="rounded bg-gold px-1.5 py-0.5 font-mono text-[9px] font-medium uppercase tracking-label text-obsidian">Root cause</span>}
-            {affected && !root && <span className="rounded border border-critical/50 bg-obsidian px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-label text-critical">Affected</span>}
-            {related && <span className="rounded border border-gold/50 bg-obsidian px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-label text-gold">{related}</span>}
+            {root && <span className="rounded bg-gold px-1.5 py-0.5 text-[10px] font-semibold text-obsidian">Root cause</span>}
+            {affected && !root && !compact && <span className="rounded border border-critical/50 bg-obsidian px-1.5 py-0.5 text-[10px] font-medium text-critical">Affected</span>}
+            {related && !compact && <span className="rounded border border-gold/40 bg-obsidian px-1.5 py-0.5 text-[10px] font-medium capitalize text-gold-pale">{related}</span>}
           </div>
+        )}
+        {hop != null && hop > 0 && (
+          <span
+            className="absolute -right-2 -top-2.5 grid h-5 min-w-5 place-items-center rounded-full border border-warning/60 bg-obsidian px-1 font-mono text-[10px] font-semibold text-warning"
+            aria-hidden="true"
+            title={`Hop ${hop} from the root cause`}
+          >
+            {hop}
+          </span>
         )}
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className={cn("truncate font-medium text-ivory", compact ? "text-[12px]" : "text-[14px]")}>{s.name}</p>
-            {!compact && <p className="mt-0.5 truncate font-mono text-[10px] uppercase tracking-label text-mute">{s.kind}</p>}
+            {!compact && <p className="mt-0.5 truncate text-[11px] text-mute">{s.kind}</p>}
           </div>
           <span className="mt-1 flex items-center gap-1.5">
             <span className={cn("h-2.5 w-2.5 rounded-full", s.state === "critical" && "animate-pulse-ring")} style={{ background: meta.hex }} />
           </span>
         </div>
         {compact ? (
-          <p className={cn("mt-1 font-mono text-[10px] uppercase tracking-label", meta.text)}>{meta.label}</p>
+          <p className={cn("mt-1 text-[11px] font-medium", meta.text)}>{meta.label}</p>
         ) : (
           <>
-            <p className={cn("mt-2 font-mono text-[10.5px] uppercase tracking-label", meta.text)}>{meta.label}</p>
+            <p className={cn("mt-2 text-[12px] font-medium", meta.text)}>{meta.label}</p>
             <dl className="mt-3 space-y-2 font-mono text-[11px]">
               <div className="flex items-center justify-between">
                 <dt className="text-mute">Latency</dt>
@@ -156,21 +174,32 @@ const ServiceNode = memo(function ServiceNode({ data }: NodeProps<SNode>) {
 
 /* --------------------------------- edge ------------------------------------ */
 
-type EdgeData = { from: NodeState; to: NodeState; dimmed: boolean; hot: boolean } & Record<string, unknown>;
+type EdgeData = { from: NodeState; to: NodeState; dimmed: boolean; hot: boolean; cascade: boolean; label: string | null } & Record<string, unknown>;
 
 function PropagationEdge({ id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data, markerEnd }: EdgeProps<Edge<EdgeData>>) {
-  const [path] = getBezierPath({ sourceX, sourceY, sourcePosition, targetX, targetY, targetPosition });
+  const [path, labelX, labelY] = getBezierPath({ sourceX, sourceY, sourcePosition, targetX, targetY, targetPosition });
   const d = data!;
-  const propagating = (d.from === "critical" || d.from === "degraded") && d.to !== "healthy";
-  const color = propagating ? STATE_META[d.from].hex : "#3a3f46";
+  const color = d.cascade ? STATE_META[d.from === "healthy" ? "degraded" : d.from].hex : "#3a3f46";
   return (
-    <BaseEdge
-      id={id}
-      path={path}
-      markerEnd={markerEnd}
-      className={cn(propagating && "rf-edge-flow")}
-      style={{ stroke: color, strokeWidth: propagating ? 2 : 1.4, opacity: d.dimmed ? 0.18 : d.hot ? 1 : 0.85, transition: "stroke 0.6s, opacity 0.4s" }}
-    />
+    <>
+      <BaseEdge
+        id={id}
+        path={path}
+        markerEnd={markerEnd}
+        className={cn(d.cascade && "rf-edge-flow")}
+        style={{ stroke: color, strokeWidth: d.cascade ? 2.2 : 1.3, opacity: d.dimmed ? 0.16 : d.cascade || d.hot ? 1 : 0.7, transition: "stroke 0.4s, opacity 0.3s" }}
+      />
+      {d.label && (
+        <EdgeLabelRenderer>
+          <span
+            className="pointer-events-none absolute rounded border border-line bg-obsidian px-1.5 py-0.5 text-[10px] text-mute"
+            style={{ transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`, opacity: d.dimmed ? 0.2 : 1 }}
+          >
+            {d.label}
+          </span>
+        </EdgeLabelRenderer>
+      )}
+    </>
   );
 }
 
@@ -195,10 +224,31 @@ function closure(start: string, edges: { from: string; to: string }[], dir: "up"
   return seen;
 }
 
+/**
+ * Hops from the root cause along the failure path (edge direction = direction of propagation).
+ * Only services that are not healthy are walked, so the result describes the observed cascade, never a hypothetical one.
+ */
+export function cascadeHops(rootId: string | null, edges: { from: string; to: string }[], state: (id: string) => NodeState): Map<string, number> {
+  const hops = new Map<string, number>();
+  if (!rootId) return hops;
+  hops.set(rootId, 0);
+  const queue = [rootId];
+  while (queue.length) {
+    const cur = queue.shift()!;
+    for (const e of edges) {
+      if (e.from === cur && !hops.has(e.to) && state(e.to) !== "healthy") {
+        hops.set(e.to, hops.get(cur)! + 1);
+        queue.push(e.to);
+      }
+    }
+  }
+  return hops;
+}
+
 function Fitter({ signal, depsKey }: { signal: number; depsKey: string }) {
   const rf = useReactFlow();
   useEffect(() => {
-    const t = setTimeout(() => void rf.fitView({ padding: 0.18, duration: 450 }), 60);
+    const t = setTimeout(() => void rf.fitView({ padding: 0.16, duration: 300 }), 60);
     return () => clearTimeout(t);
   }, [signal, depsKey, rf]);
   return null;
@@ -248,6 +298,9 @@ function Inner({
     const down = selectedId && highlights.dependencies ? closure(selectedId, graph.edges, "down") : new Set<string>();
     const focusing = !!selectedId && highlights.dependencies;
     const affectedSet = new Set<string>(graph.affectedIds);
+    const showCascade = highlights.rootCause && !!graph.rootCauseId;
+    const hops = showCascade ? cascadeHops(graph.rootCauseId, graph.edges, (id) => byId[id as ServiceId]?.state ?? "unknown") : new Map<string, number>();
+    const rootName = graph.rootCauseId ? (byId[graph.rootCauseId]?.name ?? null) : null;
 
     const nodes: SNode[] = svc.map((s) => {
       const related = up.has(s.id) ? "upstream" : down.has(s.id) ? "downstream" : null;
@@ -265,19 +318,27 @@ function Inner({
           related: focusing ? related : null,
           dimmed,
           selected: selectedId === s.id,
+          hop: showCascade ? (hops.get(s.id) ?? null) : null,
+          rootName,
         },
       };
     });
     const inChain = (id: string) => id === selectedId || up.has(id) || down.has(id);
     const edges: Edge<EdgeData>[] = graph.edges.map((e) => {
       const inFocus = focusing ? inChain(e.from) && inChain(e.to) : true;
+      const fromState = byId[e.from].state;
+      const toState = byId[e.to].state;
+      const cascade = showCascade
+        ? hops.has(e.from) && hops.has(e.to) && hops.get(e.to)! > 0
+        : (fromState === "critical" || fromState === "degraded") && toState !== "healthy";
+      const markerColor = cascade ? STATE_META[fromState === "healthy" ? "degraded" : fromState].hex : "#5a6068";
       return {
         id: e.id,
         source: e.from,
         target: e.to,
         type: "propagation",
-        markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color: "#5a6068" },
-        data: { from: byId[e.from].state, to: byId[e.to].state, dimmed: !inFocus, hot: focusing && inFocus },
+        markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color: markerColor },
+        data: { from: fromState, to: toState, dimmed: !inFocus, hot: focusing && inFocus, cascade, label: !compact && cascade ? e.label : null },
       };
     });
     return { nodes, edges };
@@ -291,7 +352,7 @@ function Inner({
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
         fitView
-        fitViewOptions={{ padding: compact ? 0.12 : 0.18 }}
+        fitViewOptions={{ padding: compact ? 0.16 : 0.18 }}
         minZoom={0.25}
         maxZoom={1.8}
         nodesDraggable={false}
