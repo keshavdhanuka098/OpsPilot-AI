@@ -1,3 +1,4 @@
+import { AnimatedValue } from "../AnimatedValue";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, CircleDashed, DatabaseZap, PlugZap, RefreshCw } from "lucide-react";
 import type { ReactNode } from "react";
@@ -137,7 +138,7 @@ export function MetricCard({
         <p className="app-label">{label}</p>
         <span className="text-mute" aria-hidden="true">{icon}</span>
       </div>
-      <p className={cn("mt-2.5 text-[30px] font-semibold leading-none tabular-nums tracking-tight", color)}>{value}</p>
+      <p className={cn("mt-2.5 text-[30px] font-semibold leading-none tabular-nums tracking-tight", color)}>{typeof value === "string" || typeof value === "number" ? <AnimatedValue value={value} /> : value}</p>
       {hint && <p className="mt-2 text-[11.5px] leading-snug text-mute">{hint}</p>}
     </div>
   );

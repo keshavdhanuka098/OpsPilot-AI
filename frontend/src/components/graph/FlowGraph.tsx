@@ -111,7 +111,7 @@ const ServiceNode = memo(function ServiceNode({ data }: NodeProps<SNode>) {
               ? "0 0 0 1px rgba(229,210,168,0.7)"
               : "0 8px 20px -14px rgba(0,0,0,0.8)",
         }}
-        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1], borderColor: { duration: 0.5, delay: (hop ?? 0) * 0.18 } }}
         className={cn(
           "relative rounded-lg border bg-charcoal",
           compact ? "w-[136px] px-3 py-2.5" : "w-[220px] p-4",
@@ -142,7 +142,7 @@ const ServiceNode = memo(function ServiceNode({ data }: NodeProps<SNode>) {
             {!compact && <p className="mt-0.5 truncate text-[11px] text-mute">{s.kind}</p>}
           </div>
           <span className="mt-1 flex items-center gap-1.5">
-            <span className={cn("h-2.5 w-2.5 rounded-full", s.state === "critical" && "animate-pulse-ring")} style={{ background: meta.hex }} />
+            <span className={cn("h-2.5 w-2.5 rounded-full transition-colors duration-500", s.state === "critical" && "animate-pulse-ring")} style={{ background: meta.hex }} />
           </span>
         </div>
         {compact ? (
@@ -174,7 +174,7 @@ const ServiceNode = memo(function ServiceNode({ data }: NodeProps<SNode>) {
 
 /* --------------------------------- edge ------------------------------------ */
 
-type EdgeData = { from: NodeState; to: NodeState; dimmed: boolean; hot: boolean; cascade: boolean; label: string | null } & Record<string, unknown>;
+type EdgeData = { from: NodeState; to: NodeState; dimmed: boolean; hot: boolean; cascade: boolean; step: number; label: string | null } & Record<string, unknown>;
 
 function PropagationEdge({ id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data, markerEnd }: EdgeProps<Edge<EdgeData>>) {
   const [path, labelX, labelY] = getBezierPath({ sourceX, sourceY, sourcePosition, targetX, targetY, targetPosition });
@@ -187,7 +187,7 @@ function PropagationEdge({ id, sourceX, sourceY, targetX, targetY, sourcePositio
         path={path}
         markerEnd={markerEnd}
         className={cn(d.cascade && "rf-edge-flow")}
-        style={{ stroke: color, strokeWidth: d.cascade ? 2.2 : 1.3, opacity: d.dimmed ? 0.16 : d.cascade || d.hot ? 1 : 0.7, transition: "stroke 0.4s, opacity 0.3s" }}
+        style={{ stroke: color, strokeWidth: d.cascade ? 2.2 : 1.3, opacity: d.dimmed ? 0.16 : d.cascade || d.hot ? 1 : 0.7, transition: "stroke 0.5s, opacity 0.3s", animationDelay: d.cascade ? `${d.step * 180}ms, 0s` : undefined }}
       />
       {d.label && (
         <EdgeLabelRenderer>
@@ -338,7 +338,7 @@ function Inner({
         target: e.to,
         type: "propagation",
         markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color: markerColor },
-        data: { from: fromState, to: toState, dimmed: !inFocus, hot: focusing && inFocus, cascade, label: !compact && cascade ? e.label : null },
+        data: { from: fromState, to: toState, dimmed: !inFocus, hot: focusing && inFocus, cascade, step: Math.max(0, (hops.get(e.to) ?? 1) - 1), label: !compact && cascade ? e.label : null },
       };
     });
     return { nodes, edges };

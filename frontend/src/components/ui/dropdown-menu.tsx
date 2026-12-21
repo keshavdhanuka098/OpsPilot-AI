@@ -11,7 +11,7 @@ export const DropdownMenuContent = forwardRef<ElementRef<typeof M.Content>, Comp
       <M.Content
         ref={ref}
         sideOffset={sideOffset}
-        className={cn("z-[75] min-w-[12rem] overflow-hidden rounded-lg border border-gold/25 bg-charcoal p-1.5 shadow-card animate-pop-in", className)}
+        className={cn("z-[75] min-w-[12rem] overflow-hidden rounded-lg border border-gold/25 bg-charcoal p-1.5 shadow-card origin-[var(--radix-dropdown-menu-content-transform-origin)] data-[state=open]:animate-pop-in data-[state=closed]:animate-pop-out", className)}
         {...p}
       />
     </M.Portal>

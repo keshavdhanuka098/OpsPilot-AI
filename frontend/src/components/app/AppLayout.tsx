@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "framer-motion";
 import { Suspense, useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { useBoot } from "../../boot/BootContext";
@@ -47,6 +47,7 @@ export function AppLayout() {
   useEffect(() => setMobile(false), [location.pathname, setMobile]);
 
   return (
+    <MotionConfig reducedMotion="user">
     <TooltipProvider>
       <div className="flex h-screen overflow-hidden bg-obsidian">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded focus:bg-gold focus:px-3 focus:py-2 focus:text-obsidian">
@@ -68,7 +69,7 @@ export function AppLayout() {
           <TopNav />
           <BackendBanner />
           <main id="main" className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
-            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(ellipse_60%_100%_at_50%_0%,rgba(201,169,110,0.035),transparent)]" />
+            <div aria-hidden="true" className="animate-fade-in pointer-events-none absolute inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_60%_100%_at_50%_0%,rgba(201,169,110,0.06),transparent)]" />
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={location.pathname.split("/")[1]}
@@ -88,5 +89,6 @@ export function AppLayout() {
         <Toaster />
       </div>
     </TooltipProvider>
+    </MotionConfig>
   );
 }

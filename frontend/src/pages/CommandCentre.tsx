@@ -1,3 +1,4 @@
+import { useReducedMotion } from "framer-motion";
 import { Bot, Server, Timer, Workflow } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -41,6 +42,7 @@ function Body({ d }: { d: Dashboard }) {
   const now = useNow(5000);
   const [selected, setSelected] = useState<ServiceId | null>(null);
   const m = d.metrics;
+  const animateCharts = !useReducedMotion();
 
   const perf = useMemo(() => d.performance, [d.performance]);
 
@@ -52,15 +54,17 @@ function Body({ d }: { d: Dashboard }) {
 
   return (
     <>
-      <SituationBrief d={d} />
+      <div className="rise">
+        <SituationBrief d={d} />
+      </div>
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-3">
+      <div style={{ animationDelay: "60ms" }} className="rise mt-5 grid gap-3 sm:grid-cols-3">
         <MetricCard label="Services monitored" value={m.servicesMonitored} icon={<Server size={15} />} hint={`${d.services.filter((s) => s.state === "unknown").length} without telemetry`} />
         <MetricCard label="Agents active" value={`${m.agentsActive}/${m.agentsTotal}`} icon={<Bot size={15} />} hint="Running or awaiting approval" />
         <MetricCard label="Mean time to recovery" value={m.mttrMin == null ? "—" : `${m.mttrMin}m`} icon={<Timer size={15} />} hint="Resolved incidents in memory" />
       </div>
 
-      <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+      <div style={{ animationDelay: "120ms" }} className="rise mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <Panel
           title="Failure cascade"
           subtitle={d.graph.incidentId ? `Worst-case view across open incidents · focus ${d.graph.incidentId}` : "All services nominal"}
@@ -93,7 +97,7 @@ function Body({ d }: { d: Dashboard }) {
         </Panel>
       </div>
 
-      <div className="mt-5 grid gap-5 xl:grid-cols-3">
+      <div style={{ animationDelay: "180ms" }} className="rise mt-5 grid gap-5 xl:grid-cols-3">
         <Panel title="Live incident activity" subtitle="Newest first" bodyClassName="p-0" className="max-h-[460px]">
           {d.activity.length === 0 ? (
             <EmptyState title="All quiet" body="No incident activity yet. Simulate an incident to watch the agents work." />
@@ -150,7 +154,7 @@ function Body({ d }: { d: Dashboard }) {
         </Panel>
       </div>
 
-      <div className="mt-5 grid gap-5 2xl:grid-cols-2">
+      <div style={{ animationDelay: "240ms" }} className="rise mt-5 grid gap-5 2xl:grid-cols-2">
         <Panel title="Service health" bodyClassName="p-0">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[520px] text-left text-[13px]">
@@ -203,7 +207,7 @@ function Body({ d }: { d: Dashboard }) {
         </Panel>
       </div>
 
-      <div className="mt-5 grid gap-5 xl:grid-cols-[1.4fr_1fr]">
+      <div style={{ animationDelay: "300ms" }} className="rise mt-5 grid gap-5 xl:grid-cols-[1.4fr_1fr]">
         <Panel title="Performance analytics" subtitle="Checkout, 30 minute window (demo telemetry)">
           <div className="h-[240px]" role="img" aria-label="Line chart of checkout latency and error rate over the last 30 minutes">
             <ResponsiveContainer width="100%" height="100%">
@@ -213,8 +217,8 @@ function Body({ d }: { d: Dashboard }) {
                 <YAxis yAxisId="l" {...AXIS} axisLine={false} width={48} />
                 <YAxis yAxisId="r" orientation="right" {...AXIS} axisLine={false} width={40} unit="%" />
                 <RTooltip content={<DarkTooltip />} cursor={{ stroke: "#C9A96E55" }} />
-                <Line yAxisId="l" name="Latency (ms)" dataKey="latencyMs" stroke={COLORS.gold} strokeWidth={2} dot={false} />
-                <Line yAxisId="r" name="Error rate (%)" dataKey="errorRate" stroke={COLORS.critical} strokeWidth={2} dot={false} />
+                <Line isAnimationActive={animateCharts} animationDuration={700} yAxisId="l" name="Latency (ms)" dataKey="latencyMs" stroke={COLORS.gold} strokeWidth={2} dot={false} />
+                <Line isAnimationActive={animateCharts} animationDuration={700} yAxisId="r" name="Error rate (%)" dataKey="errorRate" stroke={COLORS.critical} strokeWidth={2} dot={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -232,7 +236,7 @@ function Body({ d }: { d: Dashboard }) {
                   <XAxis dataKey="label" {...AXIS} tickFormatter={(v: string) => v.replace("INC-", "")} />
                   <YAxis {...AXIS} axisLine={false} unit="m" />
                   <RTooltip content={<DarkTooltip unit=" min" />} cursor={{ fill: "#C9A96E14" }} />
-                  <Bar name="Resolution" dataKey="minutes" radius={[3, 3, 0, 0]}>
+                  <Bar isAnimationActive={animateCharts} animationDuration={700} name="Resolution" dataKey="minutes" radius={[3, 3, 0, 0]}>
                     {d.recoveryAnalytics.map((r) => <Cell key={r.label} fill={r.minutes > 30 ? COLORS.warning : COLORS.gold} />)}
                   </Bar>
                 </BarChart>
